@@ -24,12 +24,12 @@ app.use(
     resave: false,
     saveUninitialized: false,
     cookie: {
-      maxAge: 1000 * 60 * 60 * 24 * 7, // เก็บสถานะตะกร้า/แอดมินไว้ 7 วัน
+      maxAge: 1000 * 60 * 60 * 24 * 7, // เก็บสถานะตะกร้า/แอดมิน/สมาชิกไว้ 7 วัน
     },
   }),
 );
 
-// ส่งตัวแปรส่วนกลาง (cartCount, isAdmin) ไปทุกหน้า EJS
+// ส่งตัวแปรส่วนกลาง (cartCount, isAdmin, customer) ไปทุกหน้า EJS
 app.use((req, res, next) => {
   const cart = req.session?.cart || {};
   res.locals.cartCount = Object.values(cart).reduce(
@@ -37,10 +37,12 @@ app.use((req, res, next) => {
     0,
   );
   res.locals.isAdmin = Boolean(req.session?.isAdmin);
+  res.locals.customer = req.session?.customer || null;
   next();
 });
 
 // Routes
+app.use("/", require("./routes/auth"));
 app.use("/", require("./routes/shop"));
 app.use("/admin", require("./routes/admin"));
 

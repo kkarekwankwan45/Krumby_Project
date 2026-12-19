@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>โปรไฟล์สมาชิก - Krumby</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .profile-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      border-radius: 0;
+      padding: 12px 6px;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .profile-tab.active {
+      color: var(--choco-deep);
+      border-bottom-color: #B46A7C;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+  </style>
+</head>
+<body style="margin: 0; min-height: 100vh;">
+  <!-- แถบด้านบนมีปุ่มปิดมุมซ้าย และชื่อแบรนด์ตรงกลาง -->
+  <header style="padding: 14px 24px; position: relative; display: flex; align-items: center; justify-content: center;">
+    <a href="/" aria-label="กลับหน้าหลัก" style="position: absolute; left: 22px; width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); color: var(--cream-bg); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 1.1rem; margin: 0;">
+      ✕
+    </a>
+    <a href="/" style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.65rem; font-weight: 700; letter-spacing: 0.5px; color: var(--cream-bg); text-decoration: none; margin: 0;">
+      Krumby
+    </a>
+  </header>
+
+  <main class="container" style="max-width: 920px; margin: 32px auto; padding: 0 20px;">
+    <% if (savedMessage) { %>
+      <div style="background: #E8F5E9; color: #2E7D32; padding: 12px 18px; border-radius: 14px; margin-bottom: 16px; font-size: 0.92rem; font-weight: 600;">
+        ✓ <%= savedMessage %>
+      </div>
+    <% } %>
+
+    <!-- การ์ดโปรไฟล์สมาชิกและแต้มสะสม -->
+    <div class="card" style="padding: 32px 36px; border-radius: 26px; position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;">
+      <!-- ปุ่มออกจากระบบมุมขวาบน -->
+      <form method="post" action="/logout" style="position: absolute; top: 22px; right: 24px; margin: 0;">
+        <button type="submit" style="background: #FFFFFF; color: var(--choco-deep); border: 1px solid var(--border-soft); border-radius: 999px; padding: 7px 16px; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px;">
+          <span>↪</span> ออกจากระบบ
+        </button>
+      </form>
+
+      <!-- ฝั่งซ้าย: รูปโปรไฟล์ + ชื่อ + อีเมล -->
+      <div style="display: flex; align-items: center; gap: 20px; flex: 1; min-width: 260px;">
+        <div style="position: relative; width: 76px; height: 76px; flex-shrink: 0;">
+          <% if (member.avatarUrl) { %>
+            <img src="<%= member.avatarUrl %>" alt="<%= member.displayName %>" style="width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-soft);">
+          <% } else { %>
+            <div style="width: 76px; height: 76px; border-radius: 50%; background: var(--choco-deep); color: #FFF; font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; display: flex; align-items: center; justify-content: center;">
+              <%= (member.displayName || 'K').charAt(0).toUpperCase() %>
+            </div>
+          <% } %>
+          <button type="button" onclick="toggleEditProfile()" title="แก้ไขข้อมูลสมาชิก" style="position: absolute; top: -4px; right: -4px; width: 28px; height: 28px; border-radius: 50%; background: #B46A7C; color: #FFF; border: 2px solid #FFF; padding: 0; font-size: 0.75rem; display: flex; align-items: center; justify-content: center;">
+            ✎
+          </button>
+        </div>
+
+        <div>
+          <h1 style="margin: 0 0 4px; font-size: 1.55rem; color: var(--choco-deep);">
+            <%= member.displayName %><%= member.nickname ? ` “${member.nickname}”` : '' %>
+          </h1>
+          <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">
+            <%= member.email || (member.provider === 'line' ? 'เข้าสู่ระบบผ่านบัญชี LINE' : 'สมาชิก Krumby') %>
+          </p>
+        </div>
+      </div>
+
+      <!-- เส้นแบ่งแนวตั้งและแต้มสะสม -->
+      <div style="border-left: 1px solid var(--border-soft); padding-left: 32px; min-width: 220px; padding-top: 18px;">
+        <p style="margin: 0 0 4px; font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">แต้มสะสม</p>
+        <div style="display: flex; align-items: baseline; gap: 8px;">
+          <span style="font-family: 'Playfair Display', serif; font-size: 2.3rem; font-weight: 700; color: var(--choco-deep);"><%= points %></span>
+          <span style="font-size: 0.95rem; color: var(--choco-deep); font-weight: 600;">แต้ม</span>
+        </div>
+        <p style="margin: 4px 0 8px; font-size: 0.82rem; color: var(--text-muted);">ทุกยอดซื้อ ฿100 = 1 แต้ม</p>
+        <a href="/#menu" style="font-size: 0.85rem; font-weight: 600; color: var(--choco-deep); text-decoration: none; border-bottom: 1.5px solid var(--choco-deep); padding-bottom: 2px;">
+          เลือกซื้อขนมสะสมแต้ม →
+        </a>
+      </div>
+    </div>
+
+    <!-- ฟอร์มแก้ไขชื่อเล่นและที่อยู่จัดส่ง (ซ่อนไว้ กดรูปดินสอเพื่อเปิด) -->
+    <div id="editProfileBox" class="card" style="display: none; margin-top: 16px; padding: 24px 28px; border-radius: 22px;">
+      <h3 style="margin: 0 0 14px; color: var(--choco-deep);">แก้ไขข้อมูลสมาชิกและที่อยู่จัดส่งเริ่มต้น</h3>
+      <form method="post" action="/profile/update">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+          <div>
+            <label style="font-size: 0.85rem; color: var(--text-muted);">ชื่อที่แสดง</label>
+            <input type="text" name="displayName" value="<%= member.displayName %>" required style="margin-top: 4px;">
+          </div>
+          <div>
+            <label style="font-size: 0.85rem; color: var(--text-muted);">ชื่อเล่น (เช่น Kwan)</label>
+            <input type="text" name="nickname" value="<%= member.nickname || '' %>" placeholder="ใส่ชื่อเล่นของคุณ" style="margin-top: 4px;">
+          </div>
+          <div>
+            <label style="font-size: 0.85rem; color: var(--text-muted);">เบอร์โทรศัพท์จัดส่ง</label>
+            <input type="tel" name="savedPhone" value="<%= member.savedPhone || '' %>" placeholder="08XXXXXXXX" style="margin-top: 4px;">
+          </div>
+          <div>
+            <label style="font-size: 0.85rem; color: var(--text-muted);">รหัสไปรษณีย์</label>
+            <input type="text" name="savedPostalCode" value="<%= member.savedPostalCode || '' %>" placeholder="10XXX" style="margin-top: 4px;">
+          </div>
+        </div>
+        <div style="margin-top: 10px;">
+          <label style="font-size: 0.85rem; color: var(--text-muted);">ที่อยู่จัดส่งประจำ</label>
+          <textarea name="savedAddress" rows="2" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด" style="margin-top: 4px;"><%= member.savedAddress || '' %></textarea>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 12px;">
+          <button type="submit" class="btn">บันทึกข้อมูล</button>
+          <button type="button" onclick="toggleEditProfile()" style="background: transparent; color: var(--text-muted); border: 1px solid var(--border-soft);">ยกเลิก</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- แถบเมนูแท็บ 3 หัวข้อ -->
+    <div style="display: flex; gap: 26px; border-bottom: 1px solid var(--border-soft); margin: 28px 0 20px;">
+      <button type="button" class="profile-tab active" onclick="switchTab('coupons', this)">
+        🎟️ คูปองของฉัน
+      </button>
+      <button type="button" class="profile-tab" onclick="switchTab('orders', this)">
+        🛍️ ประวัติการสั่งซื้อ (<%= orders.length %>)
+      </button>
+      <button type="button" class="profile-tab" onclick="switchTab('invite', this)">
+        🎁 ชวนเพื่อน
+      </button>
+    </div>
+
+    <!-- แท็บที่ 1: คูปองของฉัน -->
+    <div id="tab-coupons" class="tab-panel active">
+      <p style="font-size: 0.88rem; color: var(--text-muted); font-weight: 600; margin: 0 0 12px;">พร้อมใช้</p>
+      <div class="card" style="padding: 0; border-radius: 20px; display: flex; align-items: stretch; overflow: hidden;">
+        <div style="width: 110px; background: #F4E6E8; color: #A65A6D; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 700; border-right: 2px dashed #DFC2C8; flex-shrink: 0;">
+          5%
+        </div>
+        <div style="flex: 1; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+          <div>
+            <h3 style="margin: 0 0 4px; font-size: 1.05rem; color: var(--choco-deep);">สิทธิ์สมาชิก ลด 5% ประจำเดือน</h3>
+            <p style="margin: 0 0 2px; font-size: 0.85rem; color: var(--text-muted);">ขั้นต่ำ ฿300</p>
+            <p style="margin: 0; font-size: 0.82rem; color: var(--text-muted);">ใช้ได้ถึง 1 ม.ค. 2027 00:00 น.</p>
+          </div>
+          <span style="background: #E2F1E4; color: #2E7D32; padding: 5px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;">
+            ใช้ได้
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- แท็บที่ 2: ประวัติการสั่งซื้อ -->
+    <div id="tab-orders" class="tab-panel">
+      <% if (orders.length === 0) { %>
+        <div class="card" style="text-align: center; padding: 36px 20px; border-radius: 20px;">
+          <p style="color: var(--text-muted); margin: 0 0 14px;">ยังไม่มีประวัติคำสั่งซื้อในบัญชีนี้</p>
+          <a href="/#menu" class="btn">ไปเลือกขนม Krumby</a>
+        </div>
+      <% } else { %>
+        <div style="display: grid; gap: 14px;">
+          <% orders.forEach((order) => { %>
+            <div class="card" style="padding: 20px 24px; border-radius: 20px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+                <strong style="color: var(--choco-deep);">#<%= String(order._id).slice(-6).toUpperCase() %></strong>
+                <span style="background: var(--soft-blush); color: var(--choco-deep); padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;">
+                  <%= order.status %>
+                </span>
+              </div>
+              <p style="margin: 0 0 6px; font-size: 0.85rem; color: var(--text-muted);">
+                วันที่สั่ง: <%= new Date(order.createdAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) %>
+              </p>
+              <ul style="margin: 0 0 10px; padding-left: 18px; font-size: 0.92rem;">
+                <% order.items.forEach((item) => { %>
+                  <li><%= item.name %> × <%= item.quantity %> — ฿<%= (item.price * item.quantity).toFixed(2) %></li>
+                <% }) %>
+              </ul>
+              <% if (order.trackingNumber) { %>
+                <p style="margin: 0 0 8px; font-size: 0.88rem; color: var(--choco-mid);">
+                  <strong>เลขพัสดุ:</strong> <%= order.shippingCarrier ? `${order.shippingCarrier} - ` : '' %><%= order.trackingNumber %>
+                </p>
+              <% } %>
+              <p style="margin: 0; font-weight: 700; color: var(--choco-deep); text-align: right;">
+                ยอดรวมสุทธิ: ฿<%= Number(order.totalAmount || 0).toFixed(2) %>
+              </p>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- แท็บที่ 3: ชวนเพื่อน -->
+    <div id="tab-invite" class="tab-panel">
+      <div class="card" style="padding: 28px; border-radius: 20px; text-align: center;">
+        <h3 style="margin: 0 0 8px; color: var(--choco-deep);">ชวนเพื่อนมาอร่อยกับบราวนี่ Krumby</h3>
+        <p style="color: var(--text-muted); font-size: 0.92rem; margin: 0 0 18px;">
+          แชร์ลิงก์ร้านให้เพื่อนสั่งขนมโฮมเมดอบสดใหม่ไปด้วยกัน
+        </p>
+        <div style="display: flex; max-width: 440px; margin: 0 auto; gap: 8px;">
+          <input type="text" id="inviteLink" value="https://krumby-project.onrender.com/" readonly style="margin: 0; background: #FAF6F1;">
+          <button type="button" class="btn" onclick="copyInviteLink()" style="white-space: nowrap;">คัดลอกลิงก์</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.profile-tab').forEach((el) => el.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach((el) => el.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + tabName).classList.add('active');
+    }
+    function toggleEditProfile() {
+      const box = document.getElementById('editProfileBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+    function copyInviteLink() {
+      const input = document.getElementById('inviteLink');
+      input.select();
+      navigator.clipboard?.writeText(input.value);
+      alert('คัดลอกลิงก์ร้าน Krumby เรียบร้อยแล้ว!');
+    }
+  </script>
+</body>
+</html>
