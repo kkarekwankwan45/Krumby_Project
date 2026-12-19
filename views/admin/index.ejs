@@ -1,0 +1,98 @@
+<%- include('../partials/admin_header') %>
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px;">
+  <div>
+    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">KRUMBY BACKOFFICE</p>
+    <h1 style="margin: 4px 0 0;">จัดการร้านค้า (Admin)</h1>
+  </div>
+
+  <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+    <a href="/admin/products/new" class="btn">+ เพิ่มเมนูใหม่</a>
+    <a href="/admin/orders" class="btn" style="background: var(--soft-blush); color: var(--choco-deep);">
+      รายการสั่งซื้อ (<%= typeof orders !== 'undefined' ? orders.length : 0 %>)
+    </a>
+    <form method="post" action="/admin/logout" style="margin: 0;">
+      <button type="submit" class="danger">ออกจากระบบ</button>
+    </form>
+  </div>
+</div>
+
+<!-- สรุปยอดขายและจำนวนข้อมูล -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px;">
+  <div class="card" style="padding: 20px;">
+    <span style="font-size: 0.85rem; color: var(--text-muted);">เมนูทั้งหมด</span>
+    <strong style="display: block; font-size: 1.8rem; margin-top: 4px; color: var(--choco-deep);">
+      <%= products.length %> รายการ
+    </strong>
+  </div>
+
+  <div class="card" style="padding: 20px;">
+    <span style="font-size: 0.85rem; color: var(--text-muted);">คำสั่งซื้อทั้งหมด</span>
+    <strong style="display: block; font-size: 1.8rem; margin-top: 4px; color: var(--choco-deep);">
+      <%= typeof orders !== 'undefined' ? orders.length : 0 %> ออเดอร์
+    </strong>
+  </div>
+
+  <div class="card" style="padding: 20px;">
+    <span style="font-size: 0.85rem; color: var(--text-muted);">ยอดขายรวม (ไม่รวมยกเลิก)</span>
+    <strong style="display: block; font-size: 1.8rem; margin-top: 4px; color: #9E4747;">
+      ฿<%= (typeof totalSales !== 'undefined' ? totalSales : 0).toLocaleString('th-TH') %>
+    </strong>
+  </div>
+</div>
+
+<!-- ตารางจัดการเมนูขนม -->
+<h2 style="margin-bottom: 14px;">รายการเมนูในร้าน</h2>
+
+<% if (!products.length) { %>
+  <div class="card" style="text-align: center; padding: 36px;">
+    <p style="color: var(--text-muted); margin-bottom: 16px;">ยังไม่มีสินค้าในระบบ</p>
+    <a href="/admin/products/new" class="btn">+ เพิ่มเมนูแรก</a>
+  </div>
+<% } else { %>
+  <div style="overflow-x: auto; background: var(--cream-card); border-radius: 18px; border: 1px solid var(--border-soft); padding: 12px;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+      <thead>
+        <tr style="border-bottom: 2px solid var(--border-soft); color: var(--choco-deep);">
+          <th style="padding: 12px;">รูป</th>
+          <th style="padding: 12px;">ชื่อเมนู</th>
+          <th style="padding: 12px;">หมวดหมู่</th>
+          <th style="padding: 12px;">ราคา</th>
+          <th style="padding: 12px;">สต็อก</th>
+          <th style="padding: 12px; text-align: right;">จัดการ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% products.forEach(p => { %>
+          <tr style="border-bottom: 1px solid var(--border-soft);">
+            <td style="padding: 10px 12px;">
+              <img src="<%= p.imageUrl || 'https://images.unsplash.com/photo-1564355808539-22fda35bed7e?w=200' %>"
+                   alt="<%= p.name %>"
+                   style="width: 56px; height: 56px; object-fit: cover; border-radius: 10px;">
+            </td>
+            <td style="padding: 10px 12px;">
+              <strong><%= p.name %></strong>
+              <% if (p.description) { %>
+                <small style="display: block; color: var(--text-muted); max-width: 280px;"><%= p.description %></small>
+              <% } %>
+            </td>
+            <td style="padding: 10px 12px;">
+              <span style="font-size: 0.8rem; background: var(--soft-blush); color: var(--choco-deep); padding: 3px 10px; border-radius: 999px;">
+                <%= p.category %>
+              </span>
+            </td>
+            <td style="padding: 10px 12px; font-weight: bold;">฿<%= p.price.toLocaleString('th-TH') %></td>
+            <td style="padding: 10px 12px;"><%= p.stock %> ชิ้น</td>
+            <td style="padding: 10px 12px; text-align: right; white-space: nowrap;">
+              <a href="/admin/products/<%= p._id %>/edit" class="btn" style="padding: 6px 14px; font-size: 0.85rem; margin-right: 6px;">แก้ไข</a>
+              <form method="post" action="/admin/products/<%= p._id %>/delete" style="display: inline; margin: 0;" onsubmit="return confirm('ยืนยันการลบเมนู <%= p.name %> ?');">
+                <button type="submit" class="danger" style="padding: 6px 14px; font-size: 0.85rem;">ลบ</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<%- include('../partials/admin_footer') %>

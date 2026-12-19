@@ -1,0 +1,58 @@
+<%- include('../partials/header') %>
+
+<div class="card" style="max-width: 520px; margin: 40px auto; text-align: center; padding: 36px 28px;">
+  <div style="font-size: 2.8rem; margin-bottom: 8px;">🤎</div>
+  <h1 style="margin: 0 0 8px; font-size: 1.9rem;">สั่งซื้อสำเร็จ (ตัวอย่าง)</h1>
+  <p style="color: var(--text-muted); margin: 0 0 24px;">ขอบคุณที่สั่งขนมกับ Krumby ทางร้านได้รับรายการของคุณแล้ว</p>
+
+  <!-- กล่องรายละเอียดคำสั่งซื้อ -->
+  <div style="background-color: var(--cream-bg); border: 1px solid var(--border-soft); border-radius: 16px; padding: 20px; text-align: left; margin-bottom: 20px;">
+    <p style="margin: 4px 0; font-size: 0.9rem;">
+      <strong>เลขคำสั่งซื้อ:</strong> 
+      <code style="background: var(--soft-blush); padding: 3px 8px; border-radius: 6px; color: var(--choco-deep); word-break: break-all;">
+        <%= order._id || order.id %>
+      </code>
+    </p>
+    <% if (order.customerName) { %>
+      <p style="margin: 6px 0; font-size: 0.9rem;"><strong>ผู้สั่งซื้อ:</strong> <%= order.customerName %> (<%= order.phone %>)</p>
+    <% } %>
+    <% if (order.address) { %>
+      <p style="margin: 6px 0; font-size: 0.9rem;">
+        <strong>ที่อยู่จัดส่ง:</strong> <%= order.address %> <%= order.postalCode || '' %>
+      </p>
+    <% } %>
+    <% if (order.createdAt) { %>
+      <p style="margin: 6px 0; font-size: 0.85rem; color: var(--text-muted);">
+        <strong>เวลาสั่งซื้อ:</strong> <%= new Date(order.createdAt).toLocaleString('th-TH') %>
+      </p>
+    <% } %>
+
+    <% if (order.items && order.items.length) { %>
+      <hr style="border: none; border-top: 1px solid var(--border-soft); margin: 14px 0;">
+      <% order.items.forEach(item => { %>
+        <div style="display: flex; justify-content: space-between; margin: 6px 0; font-size: 0.95rem;">
+          <span><%= item.name %> × <%= item.quantity %></span>
+          <span>฿<%= (item.unitPrice * item.quantity).toLocaleString('th-TH') %></span>
+        </div>
+      <% }) %>
+    <% } %>
+
+    <hr style="border: none; border-top: 1px solid var(--border-soft); margin: 14px 0;">
+    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 1.15rem;">
+      <strong>ยอดรวม:</strong>
+      <strong style="color: #9E4747;">฿<%= order.total.toLocaleString('th-TH') %></strong>
+    </div>
+  </div>
+
+  <!-- แถบแจ้งเตือนสถานะการชำระเงิน -->
+  <div class="promo-badge" style="margin-bottom: 24px;">
+    ℹ️ ยังไม่มีการชำระเงินจริง (ระบบจำลองคำสั่งซื้อ)
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px;">
+    <a href="/cart#order-history" class="btn" style="width: 100%;">ดูประวัติและสถานะจัดส่ง</a>
+    <a href="/" class="btn" style="width: 100%; background: var(--soft-blush); color: var(--choco-deep);">กลับหน้าร้าน</a>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

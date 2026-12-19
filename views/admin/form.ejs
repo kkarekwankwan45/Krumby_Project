@@ -1,0 +1,82 @@
+<%- include('../partials/admin_header') %>
+
+<div class="card" style="max-width: 560px; margin: 30px auto; padding: 34px 30px;">
+  <div class="row" style="margin-bottom: 18px;">
+    <div>
+      <p style="letter-spacing: 2px; font-size: 0.78rem; color: var(--text-muted); margin: 0;">KRUMBY ADMIN</p>
+      <h1 style="margin: 4px 0 0; text-align: left; font-size: 1.75rem;">
+        <%= product && product._id ? 'แก้ไขสินค้า' : 'เพิ่มสินค้า' %>
+      </h1>
+    </div>
+    <a href="/admin" style="color: var(--text-muted); text-decoration: none; font-size: 0.92rem;">← กลับ</a>
+  </div>
+
+  <% if (error) { %>
+    <p class="error"><%= error %></p>
+  <% } %>
+
+  <form class="stack" method="post" 
+        action="<%= product && product._id ? '/admin/products/' + product._id + '/edit' : '/admin/products' %>"
+        style="max-width: 100%; padding: 0; border: none; box-shadow: none; background: transparent;">
+    <label>
+      ชื่อ *
+      <input name="name" required maxlength="100" value="<%= product?.name || '' %>" placeholder="เช่น Brownie Brittle (Original)">
+    </label>
+
+    <label>
+      รายละเอียด
+      <textarea name="description" rows="3" maxlength="500" placeholder="คำอธิบายรสชาติหรือส่วนผสมของขนม"><%= product?.description || '' %></textarea>
+    </label>
+
+    <label>
+      ประเภท
+      <input name="category" value="<%= product?.category || '' %>" placeholder="เช่น บราวนี่, เซ็ต, คุกกี้">
+    </label>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+      <label>
+        ราคา (บาท) *
+        <input type="number" min="0" step="0.01" name="price" required value="<%= product?.price ?? '' %>" placeholder="215">
+      </label>
+
+      <label>
+        จำนวนคงเหลือ (ชิ้น) *
+        <input type="number" min="0" step="1" name="stock" required value="<%= product?.stock ?? '' %>" placeholder="20">
+      </label>
+    </div>
+
+    <label>
+      URL รูปภาพ (ไม่บังคับ)
+      <input id="imageUrlInput" name="imageUrl" value="<%= product?.imageUrl || '' %>" placeholder="https://...">
+    </label>
+
+    <!-- ใช้ attribute hidden แทนการแทรก EJS ใน style="..." -->
+    <div id="previewBox" <%= product?.imageUrl ? '' : 'hidden' %> style="text-align: center; background: var(--cream-bg); padding: 12px; border-radius: 14px; border: 1px solid var(--border-soft);">
+      <small style="display: block; color: var(--text-muted); margin-bottom: 8px;">ตัวอย่างรูปภาพสินค้า</small>
+      <img id="previewImg" src="<%= product?.imageUrl || '' %>" alt="Preview" style="max-height: 160px; border-radius: 10px; object-fit: cover;">
+    </div>
+
+    <div style="display: flex; gap: 10px; margin-top: 8px;">
+      <button type="submit" style="flex: 1;">บันทึก</button>
+      <a href="/admin" class="btn" style="background-color: #E5D9CE; color: #432D1E;">กลับ</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  const urlInput = document.getElementById('imageUrlInput');
+  const previewBox = document.getElementById('previewBox');
+  const previewImg = document.getElementById('previewImg');
+
+  urlInput.addEventListener('input', () => {
+    const val = urlInput.value.trim();
+    if (val) {
+      previewImg.src = val;
+      previewBox.hidden = false;
+    } else {
+      previewBox.hidden = true;
+    }
+  });
+</script>
+
+<%- include('../partials/admin_footer') %>

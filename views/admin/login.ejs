@@ -1,0 +1,40 @@
+<%- include('../partials/admin_header') %>
+
+<div class="card" style="max-width: 420px; margin: 50px auto; padding: 38px 30px;">
+  <div style="text-align: center; margin-bottom: 24px;">
+    <div style="width: 52px; height: 52px; background-color: var(--soft-blush); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 12px;">
+      🤎
+    </div>
+    <p style="letter-spacing: 2.5px; font-size: 0.78rem; color: var(--text-muted); margin: 0; text-transform: uppercase;">
+      KRUMBY ACCOUNT
+    </p>
+    <h1 style="margin: 6px 0 6px; font-size: 1.75rem;">Admin Login</h1>
+    <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0;">
+      เข้าสู่ระบบเพื่อจัดการเมนูบราวนี่และคำสั่งซื้อ
+    </p>
+  </div>
+
+  <% if (error) { %>
+    <p class="error" style="text-align: center;"><%= error %></p>
+  <% } %>
+
+  <!-- เคลียร์กรอบซ้อนของ .stack เพื่อให้กลืนกับ .card ด้านนอก -->
+  <form action="/admin/login" method="post" class="stack" 
+        style="max-width: 100%; padding: 0; border: none; box-shadow: none; background: transparent;">
+    <label>
+      Email
+      <input type="email" name="email" placeholder="admin@example.com" required>
+    </label>
+    <label>
+      Password
+      <input type="password" name="password" placeholder="••••••••" required>
+    </label>
+    <button type="submit" style="margin-top: 8px; width: 100%;">เข้าสู่ระบบ →</button>
+  </form>
+
+  <div style="text-align: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-soft);">
+    <a href="/" style="font-size: 0.88rem; color: var(--text-muted); text-decoration: none;">← กลับไปหน้าต่างลูกค้า</a>
+  </div>
+</div>
+
+<%- include('../partials/admin_footer') %>

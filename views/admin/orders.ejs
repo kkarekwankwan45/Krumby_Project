@@ -1,0 +1,175 @@
+<%- include('../partials/admin_header') %>
+
+<%
+  const statusMap = {
+    pending: { label: 'รอดำเนินการ', badgeClass: 'badge-pending' },
+    preparing: { label: 'กำลังเตรียม/แพ็กขนม', badgeClass: 'badge-preparing' },
+    shipped: { label: 'จัดส่งแล้ว', badgeClass: 'badge-shipped' },
+    completed: { label: 'จัดส่งสำเร็จ', badgeClass: 'badge-completed' },
+    cancelled: { label: 'ยกเลิก', badgeClass: 'badge-cancelled' }
+  };
+  const currentTab = typeof activeStatus !== 'undefined' ? activeStatus : 'all';
+  const statCounts = typeof counts !== 'undefined' ? counts : { all: orders.length };
+  const courierOptions = [
+    { value: '', label: '-- เลือกขนส่ง --' },
+    { value: 'Flash Express', label: 'Flash Express' },
+    { value: 'Kerry Express', label: 'Kerry Express' },
+    { value: 'J&T Express', label: 'J&T Express' },
+    { value: 'ไปรษณีย์ไทย (EMS)', label: 'ไปรษณีย์ไทย (EMS)' },
+    { value: 'Grab / LINE MAN', label: 'Grab / LINE MAN (ส่งด่วน)' }
+  ];
+  const statusOptions = [
+    { value: 'pending', label: '1. รอดำเนินการ' },
+    { value: 'preparing', label: '2. กำลังเตรียม/แพ็กขนม' },
+    { value: 'shipped', label: '3. จัดส่งแล้ว' },
+    { value: 'completed', label: '4. จัดส่งสำเร็จ' },
+    { value: 'cancelled', label: '5. ยกเลิกออเดอร์' }
+  ];
+%>
+
+<style>
+  .status-badge {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .badge-pending { background: #FFF3CD; color: #856404; }
+  .badge-preparing { background: #E2E3F3; color: #383D7C; }
+  .badge-shipped { background: #D1ECF1; color: #0C5460; }
+  .badge-completed { background: #D4EDDA; color: #155724; }
+  .badge-cancelled { background: #F8D7DA; color: #721C24; }
+</style>
+
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px;">
+  <div>
+    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">KRUMBY LOGISTICS & ORDERS</p>
+    <h1 style="margin: 4px 0 0;">จัดการคำสั่งซื้อและสถานะขนส่ง</h1>
+  </div>
+  <a href="/admin" class="btn" style="background: var(--soft-blush); color: var(--choco-deep);">← กลับหน้าจัดการเมนู</a>
+</div>
+
+<!-- แถบตัวกรองตามสถานะขนส่ง -->
+<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px;">
+  <% const tabs = [
+    { key: 'all', name: 'ทั้งหมด' },
+    { key: 'pending', name: 'รอดำเนินการ' },
+    { key: 'preparing', name: 'กำลังแพ็กขนม' },
+    { key: 'shipped', name: 'จัดส่งแล้ว' },
+    { key: 'completed', name: 'สำเร็จ' },
+    { key: 'cancelled', name: 'ยกเลิก' }
+  ]; %>
+  <% tabs.forEach(tab => { %>
+    <% const countNum = statCounts[tab.key] ?? 0; %>
+    <% if (currentTab === tab.key) { %>
+      <a href="/admin/orders?status=<%= tab.key %>" class="btn" style="padding: 8px 16px; font-size: 0.88rem;">
+        <%= tab.name %> (<%= countNum %>)
+      </a>
+    <% } else { %>
+      <a href="/admin/orders?status=<%= tab.key %>" class="btn" style="padding: 8px 16px; font-size: 0.88rem; background: transparent; color: var(--choco-dark); border: 1px solid var(--border-soft);">
+        <%= tab.name %> (<%= countNum %>)
+      </a>
+    <% } %>
+  <% }) %>
+</div>
+
+<% if (!orders.length) { %>
+  <div class="card" style="text-align: center; padding: 48px 24px;">
+    <p style="color: var(--text-muted); margin: 0;">ไม่มีรายการคำสั่งซื้อในสถานะนี้</p>
+  </div>
+<% } else { %>
+  <div style="display: flex; flex-direction: column; gap: 18px;">
+    <% orders.forEach(order => { %>
+      <% const badge = statusMap[order.status] || statusMap.pending; %>
+      <div class="card" style="padding: 22px;">
+        <!-- ส่วนหัวออเดอร์ + ป้ายสถานะ -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--border-soft); padding-bottom: 14px; margin-bottom: 14px;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <strong style="font-size: 1.05rem; color: var(--choco-deep);">
+                ออเดอร์ #<%= String(order._id).slice(-6).toUpperCase() %>
+              </strong>
+              <span class="status-badge <%= badge.badgeClass %>">
+                <%= badge.label %>
+              </span>
+            </div>
+            <p style="margin: 6px 0 0; font-size: 0.92rem;">
+              <strong>ลูกค้า:</strong> <%= order.customerName %> · <strong>โทร:</strong> <%= order.phone %>
+            </p>
+            <% if (order.address) { %>
+              <p style="margin: 4px 0 0; font-size: 0.9rem; color: var(--choco-dark);">
+                <strong>ที่อยู่จัดส่ง:</strong> <%= order.address %> <%= order.postalCode || '' %>
+              </p>
+            <% } %>
+            <p style="margin: 4px 0 0; font-size: 0.82rem; color: var(--text-muted);">
+              สั่งเมื่อ: <%= new Date(order.createdAt).toLocaleString('th-TH') %>
+            </p>
+          </div>
+
+          <div style="text-align: right;">
+            <span style="font-size: 0.85rem; color: var(--text-muted);">ยอดรวมสุทธิ</span>
+            <strong style="display: block; font-size: 1.3rem; color: #9E4747;">
+              ฿<%= order.total.toLocaleString('th-TH') %>
+            </strong>
+          </div>
+        </div>
+
+        <!-- รายการขนมที่สั่ง -->
+        <div style="background: var(--cream-bg); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px;">
+          <% order.items.forEach(item => { %>
+            <div style="display: flex; justify-content: space-between; font-size: 0.92rem; padding: 3px 0;">
+              <span><%= item.name %> × <%= item.quantity %></span>
+              <span>฿<%= (item.unitPrice * item.quantity).toLocaleString('th-TH') %></span>
+            </div>
+          <% }) %>
+        </div>
+
+        <!-- ฟอร์มอัปเดตสถานะขนส่ง + บริษัทขนส่ง + เลขพัสดุ -->
+        <form method="post" action="/admin/orders/<%= order._id %>/status" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; align-items: end; margin: 0;">
+          <div>
+            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; color: var(--choco-deep);">
+              สถานะการจัดส่ง
+            </label>
+            <select name="status" style="width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-soft); background: #fff;">
+              <% statusOptions.forEach(opt => { %>
+                <% if (order.status === opt.value) { %>
+                  <option value="<%= opt.value %>" selected><%= opt.label %></option>
+                <% } else { %>
+                  <option value="<%= opt.value %>"><%= opt.label %></option>
+                <% } %>
+              <% }) %>
+            </select>
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; color: var(--choco-deep);">
+              บริษัทขนส่ง / ไรเดอร์
+            </label>
+            <select name="courier" style="width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-soft); background: #fff;">
+              <% courierOptions.forEach(opt => { %>
+                <% if ((order.courier || '') === opt.value) { %>
+                  <option value="<%= opt.value %>" selected><%= opt.label %></option>
+                <% } else { %>
+                  <option value="<%= opt.value %>"><%= opt.label %></option>
+                <% } %>
+              <% }) %>
+            </select>
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; color: var(--choco-deep);">
+              เลขพัสดุ (Tracking No.)
+            </label>
+            <input type="text" name="trackingNumber" value="<%= order.trackingNumber || '' %>" placeholder="เช่น TH0123456789" style="width: 100%; box-sizing: border-box; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-soft);">
+          </div>
+
+          <div>
+            <button type="submit" style="width: 100%; padding: 10px 16px;">บันทึกสถานะ</button>
+          </div>
+        </form>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include('../partials/admin_footer') %>
