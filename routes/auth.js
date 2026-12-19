@@ -1,6 +1,7 @@
 const router = require("express").Router();
 const crypto = require("crypto");
 const Customer = require("../models/Customer");
+const Order = require("../models/Order");
 
 function getBaseUrl(req) {
   if (process.env.BASE_URL) return process.env.BASE_URL.replace(/\/$/, "");
@@ -10,7 +11,7 @@ function getBaseUrl(req) {
 
 // หน้าเลือกเข้าสู่ระบบ / สมัครสมาชิกสำหรับลูกค้า
 router.get("/login", (req, res) => {
-  if (req.session.customer) return res.redirect("/");
+  if (req.session.customer) return res.redirect("/profile");
   res.render("shop/login", { error: req.query.error || null });
 });
 
@@ -97,7 +98,7 @@ router.get("/auth/google/callback", async (req, res, next) => {
       avatarUrl: customer.avatarUrl,
     };
 
-    res.redirect("/");
+    res.redirect("/profile");
   } catch (err) {
     next(err);
   }
@@ -195,7 +196,7 @@ router.get("/auth/line/callback", async (req, res, next) => {
       avatarUrl: customer.avatarUrl,
     };
 
-    res.redirect("/");
+    res.redirect("/profile");
   } catch (err) {
     next(err);
   }
@@ -207,7 +208,6 @@ router.post("/logout", (req, res) => {
   res.redirect("/");
 });
 
-const Order = require("../models/Order");
 // ================= หน้าโปรไฟล์สมาชิก =================
 router.get("/profile", async (req, res, next) => {
   try {
@@ -228,10 +228,10 @@ router.get("/profile", async (req, res, next) => {
       .sort({ createdAt: -1 })
       .lean();
 
-    // คำนวณแต้มสะสม: ทุกยอดซื้อ 100 บาท = 1 แต้ม (ไม่นับออเดอร์ที่ยกเลิก)
+    // คำนวณแต้มสะสมจาก order.total: ทุกยอดซื้อ 100 บาท = 1 แต้ม (ไม่นับออเดอร์ cancelled)
     const totalSpent = orders
-      .filter((o) => o.status !== "ยกเลิก")
-      .reduce((sum, o) => sum + Number(o.totalAmount || 0), 0);
+      .filter((o) => o.status !== "cancelled")
+      .reduce((sum, o) => sum + Number(o.total || 0), 0);
     const points = Math.floor(totalSpent / 100);
 
     res.render("shop/profile", {
@@ -275,4 +275,5 @@ router.post("/profile/update", async (req, res, next) => {
     next(err);
   }
 });
+
 module.exports = router;

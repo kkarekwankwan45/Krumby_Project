@@ -2,6 +2,7 @@ const router = require("express").Router();
 const mongoose = require("mongoose");
 const Product = require("../models/Product");
 const Order = require("../models/Order");
+const Customer = require("../models/Customer");
 
 router.get(["/", "/menu"], async (req, res, next) => {
   try {
@@ -92,13 +93,27 @@ async function cartDetails(cart) {
   };
 }
 
-async function getOrderHistory(req) {
+async function getMemberAndOrders(req) {
   const sessionIds = Array.isArray(req.session.orderIds)
     ? req.session.orderIds.filter((id) => mongoose.isValidObjectId(id))
     : [];
   const lookupPhone = String(req.query.phone || "").trim();
 
+  let member = null;
+  if (
+    req.session.customer?.id &&
+    mongoose.isValidObjectId(req.session.customer.id)
+  ) {
+    member = await Customer.findById(req.session.customer.id).lean();
+  }
+
   const conditions = [];
+  if (member) {
+    conditions.push({ customer: member._id });
+    if (member.savedPhone) {
+      conditions.push({ phone: member.savedPhone });
+    }
+  }
   if (sessionIds.length > 0) {
     conditions.push({ _id: { $in: sessionIds } });
   }
@@ -108,10 +123,10 @@ async function getOrderHistory(req) {
 
   const orderHistory =
     conditions.length > 0
-      ? await Order.find({ $or: conditions }).sort({ createdAt: -1 })
+      ? await Order.find({ $or: conditions }).sort({ createdAt: -1 }).lean()
       : [];
 
-  return { orderHistory, lookupPhone };
+  return { member, orderHistory, lookupPhone };
 }
 
 router.get("/cart", async (req, res, next) => {
@@ -120,12 +135,13 @@ router.get("/cart", async (req, res, next) => {
       req.session.cart || {},
     );
     req.session.cart = syncedCart;
-    const { orderHistory, lookupPhone } = await getOrderHistory(req);
+    const { member, orderHistory, lookupPhone } = await getMemberAndOrders(req);
 
     res.render("shop/cart", {
       items,
       total,
       error: null,
+      member,
       orderHistory,
       lookupPhone,
     });
@@ -158,12 +174,14 @@ router.post("/checkout", async (req, res, next) => {
       !/^\d{5}$/.test(postalCode) ||
       items.length === 0
     ) {
-      const { orderHistory, lookupPhone } = await getOrderHistory(req);
+      const { member, orderHistory, lookupPhone } =
+        await getMemberAndOrders(req);
       return res.status(400).render("shop/cart", {
         items,
         total,
         error:
           "กรุณากรอกชื่อ เบอร์โทร ที่อยู่ รหัสไปรษณีย์ 5 หลัก และเลือกสินค้าให้ครบถ้วน",
+        member,
         orderHistory,
         lookupPhone,
       });
@@ -179,7 +197,14 @@ router.post("/checkout", async (req, res, next) => {
       }
     }
 
+    const memberId =
+      req.session.customer?.id &&
+      mongoose.isValidObjectId(req.session.customer.id)
+        ? req.session.customer.id
+        : null;
+
     const order = await Order.create({
+      customer: memberId,
       customerName,
       phone,
       address,
@@ -192,6 +217,17 @@ router.post("/checkout", async (req, res, next) => {
         unitPrice: i.product.price,
       })),
     });
+
+    // บันทึกเบอร์โทรและที่อยู่ล่าสุดลงในโปรไฟล์สมาชิกให้อัตโนมัติ
+    if (memberId) {
+      await Customer.findByIdAndUpdate(memberId, {
+        $set: {
+          savedPhone: phone,
+          savedAddress: address,
+          savedPostalCode: postalCode,
+        },
+      });
+    }
 
     if (!Array.isArray(req.session.orderIds)) {
       req.session.orderIds = [];

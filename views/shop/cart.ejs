@@ -10,6 +10,7 @@
   };
   const historyList = typeof orderHistory !== 'undefined' ? orderHistory : [];
   const phoneQuery = typeof lookupPhone !== 'undefined' ? lookupPhone : '';
+  const activeMember = typeof member !== 'undefined' ? member : null;
 %>
 
 <style>
@@ -74,13 +75,26 @@
         รวม ฿<%= total.toLocaleString('th-TH') %>
       </h2>
 
-      <div style="background: rgba(255, 255, 255, 0.55); padding: 10px 14px; border-radius: 12px; font-size: 0.88rem; color: var(--choco-dark); margin-bottom: 18px;">
+      <div style="background: rgba(255, 255, 255, 0.55); padding: 10px 14px; border-radius: 12px; font-size: 0.88rem; color: var(--choco-dark); margin-bottom: 12px;">
         <% if (remaining === 0) { %>
           🎉 ยินดีด้วย! ออเดอร์นี้ได้รับสิทธิ์ส่งฟรีแล้ว
         <% } else { %>
           🚚 ส่งฟรีเมื่อซื้อครบ ฿2,000 · อีก ฿<%= remaining.toLocaleString('th-TH') %>
         <% } %>
       </div>
+
+      <!-- แจ้งสถานะบัญชีสมาชิกและแต้มที่จะได้รับ -->
+      <% if (activeMember) { %>
+        <div style="background: #FFFFFF; padding: 10px 14px; border-radius: 12px; font-size: 0.84rem; color: var(--choco-deep); margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span>✨ สั่งซื้อในบัญชี <strong><%= activeMember.displayName %></strong> (+<%= Math.floor(total / 100) %> แต้ม)</span>
+          <a href="/profile" style="color: #9E5869; font-weight: 700; text-decoration: none;">ดูโปรไฟล์ →</a>
+        </div>
+      <% } else { %>
+        <div style="background: rgba(255, 255, 255, 0.7); padding: 10px 14px; border-radius: 12px; font-size: 0.84rem; color: var(--text-muted); margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span>เข้าสู่ระบบเพื่อสะสมแต้มและบันทึกประวัติ</span>
+          <a href="/login" style="color: var(--choco-deep); font-weight: 700; text-decoration: underline;">เข้าสู่ระบบ</a>
+        </div>
+      <% } %>
 
       <hr style="border: none; border-top: 1px solid var(--border-soft); margin: 18px 0;">
 
@@ -91,28 +105,28 @@
           <label style="display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; color: var(--choco-deep);">
             ชื่อผู้ซื้อ
           </label>
-          <input type="text" name="customerName" required placeholder="กรอกชื่อ-นามสกุลผู้รับ" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-soft); background: #fff;">
+          <input type="text" name="customerName" required value="<%= activeMember ? activeMember.displayName : '' %>" placeholder="กรอกชื่อ-นามสกุลผู้รับ" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-soft); background: #fff;">
         </div>
 
         <div>
           <label style="display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; color: var(--choco-deep);">
             เบอร์โทร
           </label>
-          <input type="tel" name="phone" required placeholder="เช่น 081-234-5678" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-soft); background: #fff;">
+          <input type="tel" name="phone" required value="<%= activeMember ? (activeMember.savedPhone || '') : '' %>" placeholder="เช่น 081-234-5678" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-soft); background: #fff;">
         </div>
 
         <div>
           <label style="display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; color: var(--choco-deep);">
             ที่อยู่จัดส่ง
           </label>
-          <textarea name="address" rows="3" required placeholder="บ้านเลขที่ ซอย ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-soft); background: #fff; font-family: inherit; resize: vertical;"></textarea>
+          <textarea name="address" rows="3" required placeholder="บ้านเลขที่ ซอย ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-soft); background: #fff; font-family: inherit; resize: vertical;"><%= activeMember ? (activeMember.savedAddress || '') : '' %></textarea>
         </div>
 
         <div>
           <label style="display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; color: var(--choco-deep);">
             รหัสไปรษณีย์
           </label>
-          <input type="text" name="postalCode" required pattern="[0-9]{5}" maxlength="5" inputmode="numeric" placeholder="เช่น 11120" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-soft); background: #fff;">
+          <input type="text" name="postalCode" required pattern="[0-9]{5}" maxlength="5" inputmode="numeric" value="<%= activeMember ? (activeMember.savedPostalCode || '') : '' %>" placeholder="เช่น 11120" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-soft); background: #fff;">
         </div>
 
         <button type="submit" style="width: 100%; padding: 14px; border-radius: 999px; font-size: 1rem; margin-top: 6px;">
