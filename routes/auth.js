@@ -202,10 +202,14 @@ router.get("/auth/line/callback", async (req, res, next) => {
   }
 });
 
-// ออกจากระบบสมาชิก
-router.post("/logout", (req, res) => {
+// ออกจากระบบสมาชิก (ล้างสิทธิ์คูปองสมาชิกใน Session ด้วย)
+router.post("/logout", (req, res, next) => {
   delete req.session.customer;
-  res.redirect("/");
+  delete req.session.couponCode;
+  req.session.save((err) => {
+    if (err) return next(err);
+    res.redirect("/");
+  });
 });
 
 // ================= หน้าโปรไฟล์สมาชิก =================
@@ -234,12 +238,32 @@ router.get("/profile", async (req, res, next) => {
       .reduce((sum, o) => sum + Number(o.total || 0), 0);
     const points = Math.floor(totalSpent / 100);
 
-    res.render("shop/profile", {
-      member,
-      orders,
-      points,
-      savedMessage: req.query.saved ? "บันทึกข้อมูลโปรไฟล์เรียบร้อยแล้ว" : null,
-    });
+    // ดึงข้อความแจ้งเตือนจากการส่งคำขอยกเลิก / ยืนยันรับสินค้า มาแสดงแล้วล้างออก
+    const orderNotice = req.session.orderNotice || "";
+    if (orderNotice) {
+      delete req.session.orderNotice;
+    }
+
+    const savedMessage =
+      orderNotice ||
+      (req.query.saved ? "บันทึกข้อมูลโปรไฟล์เรียบร้อยแล้ว" : null);
+
+    const renderProfile = () =>
+      res.render("shop/profile", {
+        member,
+        orders,
+        points,
+        savedMessage,
+      });
+
+    if (orderNotice) {
+      return req.session.save((err) => {
+        if (err) return next(err);
+        renderProfile();
+      });
+    }
+
+    renderProfile();
   } catch (err) {
     next(err);
   }

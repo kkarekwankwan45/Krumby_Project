@@ -4,9 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>โปรไฟล์สมาชิก - Krumby</title>
+  <link rel="icon" type="image/jpeg" href="/krumby-icon.jpeg?v=12" />
+  <link rel="shortcut icon" type="image/jpeg" href="/krumby-icon.jpeg?v=12" />
+  <link rel="apple-touch-icon" href="/krumby-icon.jpeg?v=12" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="/style.css?v=8" />
-  <script src="/lang.js?v=8" defer></script>
+  <link rel="stylesheet" href="/style.css?v=12" />
+  <script src="/lang.js?v=12" defer></script>
   <style>
     .profile-top-bar {
       background-color: var(--choco-bar) !important;
@@ -36,9 +39,7 @@
       font-weight: 500 !important;
       transition: background 0.2s;
     }
-    .profile-close-btn:hover {
-      background: rgba(255, 255, 255, 0.28);
-    }
+    .profile-close-btn:hover { background: rgba(255, 255, 255, 0.28); }
     .profile-main {
       max-width: 860px;
       width: 100%;
@@ -72,11 +73,6 @@
       align-items: center;
       gap: 5px;
       cursor: pointer;
-      transition: all 0.2s;
-    }
-    .logout-pill:hover {
-      background: #FFFFFF;
-      border-color: #C7B099;
     }
     .avatar-wrap {
       position: relative;
@@ -119,7 +115,6 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 3px 8px rgba(180, 106, 124, 0.35);
     }
     .member-name-serif {
       font-family: var(--font-serif);
@@ -137,9 +132,7 @@
       color: #3D2516;
       line-height: 1;
     }
-    .points-divider {
-      border-left: 1px dashed #E8D9CA;
-    }
+    .points-divider { border-left: 1px dashed #E8D9CA; }
     .profile-tabs-bar {
       display: flex;
       gap: 22px;
@@ -182,11 +175,14 @@
       font-weight: 700;
       background: #F4E6E8;
       color: #9E5869;
+      white-space: nowrap;
     }
-    .order-status-pill.is-cancelled {
-      background: #FDECEA;
-      color: #B71C1C;
-    }
+    .order-status-pill.is-pending { background: #FFF5E0; color: #9C6500; }
+    .order-status-pill.is-preparing { background: #E9F2FF; color: #1D5FA7; }
+    .order-status-pill.is-shipped { background: #E4F4F1; color: #166B5D; }
+    .order-status-pill.is-cancel_requested { background: #FFF0E0; color: #C25900; }
+    .order-status-pill.is-completed { background: #E2F1E4; color: #2E7D32; }
+    .order-status-pill.is-cancelled { background: #FDECEA; color: #B71C1C; }
     .status-steps {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -210,98 +206,103 @@
     }
     .coupon-active { background: #E2F1E4; color: #2E7D32; }
     .coupon-expired { background: #FDECEA; color: #B71C1C; }
+    .btn-use-coupon-profile {
+      background: var(--muted-rose) !important;
+      color: #FFFFFF !important;
+      padding: 6px 14px !important;
+      font-size: 0.78rem !important;
+    }
+    .btn-use-coupon-profile:hover {
+      background: #874757 !important;
+      color: #FFFFFF !important;
+    }
+    .btn-confirm-received {
+      background: #2E7D32 !important;
+      color: #FFFFFF !important;
+      padding: 7px 16px !important;
+      font-size: 0.8rem !important;
+    }
+    .btn-confirm-received:hover {
+      background: #246628 !important;
+      color: #FFFFFF !important;
+    }
+    .btn-cancel-req-outline {
+      background: #FFFFFF !important;
+      color: #B71C1C !important;
+      border: 1px solid #F1C4C0 !important;
+      padding: 6px 14px !important;
+      font-size: 0.78rem !important;
+      list-style: none;
+    }
+    .btn-cancel-req-outline::-webkit-details-marker { display: none; }
+    .btn-cancel-req-outline:hover {
+      background: #FDECEA !important;
+      color: #B71C1C !important;
+    }
+    .btn-submit-cancel {
+      background: #B71C1C !important;
+      color: #FFFFFF !important;
+      padding: 6px 16px !important;
+      font-size: 0.78rem !important;
+    }
+    .btn-submit-cancel:hover {
+      background: #961616 !important;
+      color: #FFFFFF !important;
+    }
+    .customer-confirmed-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #E2F1E4;
+      color: #2E7D32;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .cancel-pending-banner {
+      background: #FFF6EB;
+      border: 1px solid #F5D5B0;
+      color: #9C4A00;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+    }
 
     @media (max-width: 767.98px) {
-      .profile-main {
-        padding: 70px 12px 42px !important;
-      }
-      .points-divider {
-        border-left: none;
-        border-top: 1px dashed #E8D9CA;
-        padding-top: 14px;
-      }
-      .member-card {
-        border-radius: 20px;
-      }
-      .member-banner {
-        height: 58px;
-        padding: 10px 14px;
-      }
-      .logout-pill {
-        padding: 4px 10px;
-        font-size: 0.72rem;
-      }
-      .avatar-wrap {
-        width: 66px;
-        height: 66px;
-        margin-top: -33px;
-        margin-bottom: 10px;
-      }
-      .avatar-img, .avatar-fallback {
-        width: 66px;
-        height: 66px;
-        border-width: 3px;
-        font-size: 1.6rem;
-      }
-      .edit-avatar-btn {
-        width: 22px;
-        height: 22px;
-        font-size: 0.65rem;
-      }
-      .member-name-serif {
-        font-size: 1.12rem !important;
-      }
-      .member-contact-info {
-        font-size: 0.74rem !important;
-      }
-      .points-number-serif {
-        font-size: 1.65rem;
-      }
-      .profile-tabs-bar {
-        gap: 14px;
-      }
-      .profile-tab {
-        font-size: 0.78rem;
-        padding: 9px 2px;
-      }
-      .coupon-badge-box {
-        width: 62px;
-        font-size: 1rem !important;
-      }
-      .order-card-title {
-        font-size: 0.86rem !important;
-      }
-      .order-card-date {
-        font-size: 0.7rem !important;
-      }
-      .order-status-pill {
-        font-size: 0.68rem;
-        padding: 3px 10px;
-      }
-      .status-steps {
-        font-size: 0.62rem;
-        padding: 8px 4px;
-      }
-      .order-items-list {
-        font-size: 0.76rem !important;
-      }
-      .order-net-total {
-        font-size: 0.86rem !important;
-      }
+      .profile-main { padding: 70px 12px 42px !important; }
+      .points-divider { border-left: none; border-top: 1px dashed #E8D9CA; padding-top: 14px; }
+      .member-card { border-radius: 20px; }
+      .member-banner { height: 58px; padding: 10px 14px; }
+      .logout-pill { padding: 4px 10px; font-size: 0.72rem; }
+      .avatar-wrap { width: 66px; height: 66px; margin-top: -33px; margin-bottom: 10px; }
+      .avatar-img, .avatar-fallback { width: 66px; height: 66px; border-width: 3px; font-size: 1.6rem; }
+      .edit-avatar-btn { width: 22px; height: 22px; font-size: 0.65rem; }
+      .member-name-serif { font-size: 1.12rem !important; }
+      .member-contact-info { font-size: 0.74rem !important; }
+      .points-number-serif { font-size: 1.65rem; }
+      .profile-tabs-bar { gap: 14px; }
+      .profile-tab { font-size: 0.78rem; padding: 9px 2px; }
+      .coupon-badge-box { width: 62px; font-size: 1rem !important; }
+      .order-card-title { font-size: 0.86rem !important; }
+      .order-card-date { font-size: 0.7rem !important; }
+      .order-status-pill { font-size: 0.68rem; padding: 3px 10px; }
+      .status-steps { font-size: 0.62rem; padding: 8px 4px; }
+      .order-items-list { font-size: 0.76rem !important; }
+      .order-net-total { font-size: 0.86rem !important; }
     }
   </style>
 </head>
 <body class="m-0 min-vh-100">
-  <!-- แถบด้านบน: ซ้าย = ปุ่มปิด, กลาง = krumby, ขวา = ปุ่มสลับภาษา TH/EN -->
   <header class="profile-top-bar">
     <div class="d-flex justify-content-start">
       <a href="/" aria-label="กลับหน้าหลัก" class="profile-close-btn">✕</a>
     </div>
-    <a href="/" class="text-center" style="margin: 0;">krumby</a>
+    <a href="/" class="brand-logo-link text-center" style="margin: 0;">krumby</a>
     <div class="d-flex justify-content-end">
       <div class="lang-switcher">
-        <button type="button" class="lang-btn active" data-lang="th">TH</button>
-        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn active" data-lang="th" onclick="window.setKrumbyLang && window.setKrumbyLang('th')">TH</button>
+        <button type="button" class="lang-btn" data-lang="en" onclick="window.setKrumbyLang && window.setKrumbyLang('en')">EN</button>
       </div>
     </div>
   </header>
@@ -334,9 +335,7 @@
                   <%= (member.displayName || 'K').charAt(0).toUpperCase() %>
                 </div>
               <% } %>
-              <button type="button" class="edit-avatar-btn" onclick="toggleEditProfile()" title="แก้ไขข้อมูล">
-                ✎
-              </button>
+              <button type="button" class="edit-avatar-btn" onclick="toggleEditProfile()" title="แก้ไขข้อมูล">✎</button>
             </div>
 
             <div class="d-flex align-items-center flex-wrap gap-2 mb-1 mb-sm-2">
@@ -436,17 +435,26 @@
         </div>
         <div class="flex-grow-1 p-2 p-sm-3 px-3 px-sm-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div>
-            <h3 class="fw-bold mb-1" style="color: #3D2516; font-size: 0.88rem;">สิทธิ์สมาชิก ลด 5% ประจำเดือน</h3>
-            <p class="mb-0" style="color: #7D6452; font-size: 0.74rem;">ขั้นต่ำ ฿300 · ใช้ได้ถึง <%= expiryLabel %></p>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <h3 class="fw-bold m-0" style="color: #3D2516; font-size: 0.9rem;">สิทธิ์สมาชิก ลด 5% ประจำเดือน</h3>
+              <span class="badge rounded-pill px-2 py-1 <%= isCouponExpired ? 'coupon-expired' : 'coupon-active' %>" style="font-size: 0.66rem;">
+                <%= isCouponExpired ? 'หมดอายุ' : 'ใช้ได้' %>
+              </span>
+            </div>
+            <p class="mb-0" style="color: #7D6452; font-size: 0.74rem;">โค้ด KRUMBY5 · ขั้นต่ำ ฿300 · ใช้ได้ถึง <%= expiryLabel %></p>
           </div>
-          <span class="badge rounded-pill px-3 py-1 <%= isCouponExpired ? 'coupon-expired' : 'coupon-active' %>" style="font-size: 0.72rem;">
-            <%= isCouponExpired ? 'หมดอายุ' : 'ใช้ได้' %>
-          </span>
+
+          <% if (!isCouponExpired) { %>
+            <form method="post" action="/cart/coupon/apply" class="m-0">
+              <input type="hidden" name="code" value="KRUMBY5">
+              <button type="submit" class="btn btn-use-coupon-profile">กดใช้คูปอง →</button>
+            </form>
+          <% } %>
         </div>
       </div>
     </div>
 
-    <!-- แท็บที่ 2: ประวัติการสั่งซื้อและสถานะการจัดส่ง -->
+    <!-- แท็บที่ 2: ประวัติการสั่งซื้อ -->
     <div id="tab-orders" class="tab-panel <%= orders.length > 0 ? 'active' : '' %>">
       <% if (orders.length === 0) { %>
         <div class="card text-center py-4 py-md-5 px-3">
@@ -461,9 +469,10 @@
             const statusLabels = {
               pending: 'รอดำเนินการ',
               preparing: 'กำลังเตรียมขนม',
-              shipped: 'จัดส่งแล้ว',
+              shipped: 'จัดส่งเรียบร้อย',
+              cancel_requested: 'รอยกเลิก (รอแอดมินยืนยัน)',
               completed: 'สำเร็จ',
-              cancelled: 'ยกเลิก'
+              cancelled: 'ยกเลิกแล้ว'
             };
             const stepKeys = ['pending', 'preparing', 'shipped', 'completed'];
           %>
@@ -478,12 +487,12 @@
                     <%= new Date(order.createdAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) %>
                   </span>
                 </div>
-                <span class="order-status-pill <%= order.status === 'cancelled' ? 'is-cancelled' : '' %>">
+                <span class="order-status-pill is-<%= order.status %>">
                   <%= statusLabels[order.status] || order.status %>
                 </span>
               </div>
 
-              <% if (order.status !== 'cancelled') { %>
+              <% if (order.status !== 'cancelled' && order.status !== 'cancel_requested') { %>
                 <div class="status-steps">
                   <% stepKeys.forEach((stKey, idx) => { %>
                     <div class="step-item <%= currentIdx >= idx ? 'done' : '' %>">
@@ -500,6 +509,12 @@
                 <% }) %>
               </ul>
 
+              <% if (order.discount > 0) { %>
+                <div class="small mb-2 fw-semibold" style="color: #2E7D32;">
+                  🎟️ ใช้คูปอง <%= order.couponCode || 'KRUMBY5' %> · ส่วนลด −฿<%= Number(order.discount).toLocaleString('th-TH') %>
+                </div>
+              <% } %>
+
               <% if (order.trackingNumber) { %>
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 my-2 p-2 px-3 rounded-3" style="background: #FAF5EE; color: #3D2516; font-size: 0.76rem;">
                   <span>🚚 <strong>ข้อมูลพัสดุ:</strong> <%= order.courier ? `${order.courier} · ` : '' %>เลขพัสดุ <strong style="font-family: monospace;"><%= order.trackingNumber %></strong></span>
@@ -508,10 +523,49 @@
               <% } %>
 
               <div class="d-flex justify-content-between align-items-center pt-2 mt-2" style="border-top: 1px dashed #EFE3D6;">
-                <span style="color: #8A7260; font-size: 0.74rem;">ได้รับ +<%= Math.floor(Number(order.total || 0) / 100) %> แต้ม</span>
+                <span style="color: #8A7260; font-size: 0.74rem;">
+                  <% if (order.status === 'cancelled') { %>
+                    0 แต้ม (ยกเลิกแล้ว)
+                  <% } else { %>
+                    ได้รับ +<%= Math.floor(Number(order.total || 0) / 100) %> แต้ม
+                  <% } %>
+                </span>
                 <span class="fw-bold order-net-total" style="color: #3D2516; font-size: 0.96rem;">
                   ยอดรวมสุทธิ: ฿<%= Number(order.total || 0).toLocaleString('th-TH') %>
                 </span>
+              </div>
+
+              <!-- ปุ่มจัดการออเดอร์ของลูกค้า -->
+              <div class="mt-3">
+                <% if (order.status === 'pending' || order.status === 'preparing') { %>
+                  <details>
+                    <summary class="btn btn-cancel-req-outline">ขอยกเลิกออเดอร์</summary>
+                    <form method="post" action="/orders/<%= order._id %>/cancel-request" class="mt-2 p-3 rounded-4" style="background: #FFF9F8; border: 1px solid #F2D7D5;">
+                      <input type="hidden" name="redirectTo" value="/profile?tab=orders#tab-orders">
+                      <input type="hidden" name="phone" value="<%= order.phone || '' %>">
+                      <label class="form-label small fw-semibold" style="color: #3D2516;">เหตุผลที่ต้องการยกเลิก (ไม่บังคับ)</label>
+                      <input type="text" name="reason" placeholder="เช่น ต้องการเปลี่ยนรายการขนม หรือเปลี่ยนที่อยู่จัดส่ง" class="mb-2">
+                      <button type="submit" class="btn btn-submit-cancel">ส่งคำขอยกเลิกให้แอดมิน</button>
+                    </form>
+                  </details>
+                <% } else if (order.status === 'cancel_requested') { %>
+                  <div class="cancel-pending-banner">
+                    ⏳ <strong>ส่งคำขอยกเลิกแล้ว</strong> — กำลังรอแอดมินตรวจสอบและยืนยันหลังร้าน
+                    <% if (order.cancelReason) { %>
+                      <div class="mt-1 small">เหตุผล: <%= order.cancelReason %></div>
+                    <% } %>
+                  </div>
+                <% } else if (order.status === 'shipped') { %>
+                  <form method="post" action="/orders/<%= order._id %>/confirm-received" onsubmit="return confirm('ยืนยันว่าคุณได้รับสินค้าเรียบร้อยแล้วใช่หรือไม่?');" class="m-0">
+                    <input type="hidden" name="redirectTo" value="/profile?tab=orders#tab-orders">
+                    <input type="hidden" name="phone" value="<%= order.phone || '' %>">
+                    <button type="submit" class="btn btn-confirm-received">✓ ยืนยันได้รับสินค้าแล้ว</button>
+                  </form>
+                <% } else if (order.status === 'completed' && order.customerConfirmedAt) { %>
+                  <span class="customer-confirmed-badge">
+                    ✓ ยืนยันรับสินค้าแล้ว · <%= new Date(order.customerConfirmedAt).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) %>
+                  </span>
+                <% } %>
               </div>
             </div>
           <% }) %>
@@ -535,14 +589,32 @@
   </main>
 
   <script>
+    function activateProfileTab(tabName) {
+      const targetTabBtn = document.querySelector('.profile-tab[data-tab="' + tabName + '"]');
+      const targetPanel = document.getElementById('tab-' + tabName);
+      if (!targetTabBtn || !targetPanel) return;
+
+      document.querySelectorAll('.profile-tab').forEach((el) => el.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach((el) => el.classList.remove('active'));
+      targetTabBtn.classList.add('active');
+      targetPanel.classList.add('active');
+    }
+
     document.querySelectorAll('.profile-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const tabName = btn.getAttribute('data-tab');
-        document.querySelectorAll('.profile-tab').forEach((el) => el.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach((el) => el.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('tab-' + tabName).classList.add('active');
+        activateProfileTab(btn.getAttribute('data-tab'));
       });
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('tab') === 'orders' || window.location.hash === '#tab-orders') {
+        activateProfileTab('orders');
+        const ordersSection = document.getElementById('tab-orders');
+        if (ordersSection) {
+          ordersSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
     });
 
     function toggleEditProfile() {

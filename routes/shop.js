@@ -4,6 +4,109 @@ const Product = require("../models/Product");
 const Order = require("../models/Order");
 const Customer = require("../models/Customer");
 
+// ตรวจสอบและคำนวณส่วนลดคูปองสมาชิก 5% (KRUMBY5 ขั้นต่ำ ฿300)
+function calculateMemberCoupon(subtotal, member, couponCode) {
+  const cleanSub = Number(subtotal || 0);
+  const code = String(couponCode || "")
+    .trim()
+    .toUpperCase();
+
+  if (!code || code !== "KRUMBY5") {
+    return {
+      applied: false,
+      code: "",
+      discount: 0,
+      finalTotal: cleanSub,
+      error: "",
+    };
+  }
+  if (!member) {
+    return {
+      applied: false,
+      code: "",
+      discount: 0,
+      finalTotal: cleanSub,
+      error: "กรุณาเข้าสู่ระบบสมาชิกก่อนใช้คูปอง",
+    };
+  }
+
+  const now = new Date();
+  const expiry = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+  if (now > expiry) {
+    return {
+      applied: false,
+      code: "",
+      discount: 0,
+      finalTotal: cleanSub,
+      error: "คูปองประจำเดือนหมดอายุแล้ว",
+    };
+  }
+  if (cleanSub < 300) {
+    return {
+      applied: false,
+      code: "",
+      discount: 0,
+      finalTotal: cleanSub,
+      error: "คูปอง KRUMBY5 ใช้ได้เมื่อยอดสั่งซื้อขั้นต่ำ ฿300",
+    };
+  }
+
+  const discount = Math.round(cleanSub * 0.05);
+  return {
+    applied: true,
+    code: "KRUMBY5",
+    discount,
+    finalTotal: Math.max(0, cleanSub - discount),
+    error: "",
+  };
+}
+
+// ป้องกัน Open Redirect ให้เด้งกลับได้เฉพาะ path ภายในเว็บ
+function safeRedirectPath(rawPath, fallback = "/profile") {
+  const path = String(rawPath || "").trim();
+  if (path.startsWith("/") && !path.startsWith("//")) {
+    return path;
+  }
+  return fallback;
+}
+
+// ตรวจสอบสิทธิ์เจ้าของคำสั่งซื้อ
+async function canCustomerManageOrder(req, order) {
+  const memberId =
+    req.session.customer?.id &&
+    mongoose.isValidObjectId(req.session.customer.id)
+      ? String(req.session.customer.id)
+      : "";
+
+  if (memberId) {
+    if (order.customer && String(order.customer) === memberId) return true;
+    const member = await Customer.findById(memberId).lean();
+    if (
+      member?.savedPhone &&
+      order.phone &&
+      String(member.savedPhone).trim() === String(order.phone).trim()
+    ) {
+      return true;
+    }
+  }
+
+  const sessionIds = Array.isArray(req.session.orderIds)
+    ? req.session.orderIds.map(String)
+    : [];
+  if (sessionIds.includes(String(order._id))) return true;
+
+  const submittedPhone = String(req.body?.phone || "").trim();
+  if (
+    submittedPhone &&
+    order.phone &&
+    submittedPhone === String(order.phone).trim()
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
 router.get(["/", "/menu"], async (req, res, next) => {
   try {
     const q = String(req.query.q || "").slice(0, 80);
@@ -132,23 +235,78 @@ async function getMemberAndOrders(req) {
 
 router.get("/cart", async (req, res, next) => {
   try {
-    const { items, total, syncedCart } = await cartDetails(
-      req.session.cart || {},
-    );
+    const {
+      items,
+      total: subtotal,
+      syncedCart,
+    } = await cartDetails(req.session.cart || {});
     req.session.cart = syncedCart;
     const { member, orderHistory, lookupPhone } = await getMemberAndOrders(req);
 
-    res.render("shop/cart", {
-      items,
-      total,
-      error: null,
+    const couponState = calculateMemberCoupon(
+      subtotal,
       member,
-      orderHistory,
-      lookupPhone,
+      req.session.couponCode,
+    );
+    const couponMessage = req.session.couponMessage || "";
+    const orderNotice = req.session.orderNotice || "";
+    const hasCouponAttempt = Boolean(req.session.couponCode);
+
+    req.session.couponMessage = "";
+    req.session.orderNotice = "";
+
+    req.session.save((err) => {
+      if (err) return next(err);
+      res.render("shop/cart", {
+        items,
+        subtotal,
+        discount: couponState.discount,
+        total: couponState.finalTotal,
+        couponCode: couponState.applied ? couponState.code : "",
+        couponError:
+          hasCouponAttempt && !couponState.applied ? couponState.error : "",
+        couponMessage,
+        orderNotice,
+        error: null,
+        member,
+        orderHistory,
+        lookupPhone,
+      });
     });
   } catch (err) {
     next(err);
   }
+});
+
+// กดใช้คูปองสมาชิก (จากหน้าโปรไฟล์หรือหน้าตะกร้า)
+router.post("/cart/coupon/apply", (req, res, next) => {
+  const isMember = Boolean(
+    req.session.customer?.id &&
+    mongoose.isValidObjectId(req.session.customer.id),
+  );
+  if (!isMember) {
+    return res.redirect("/login");
+  }
+
+  const code = String(req.body?.code || "KRUMBY5")
+    .trim()
+    .toUpperCase();
+  req.session.couponCode = code;
+  req.session.couponMessage = "เลือกใช้คูปองส่วนลด 5% (KRUMBY5) แล้ว";
+  req.session.save((err) => {
+    if (err) return next(err);
+    res.redirect("/cart");
+  });
+});
+
+// ยกเลิกการใช้คูปองในตะกร้า
+router.post("/cart/coupon/remove", (req, res, next) => {
+  req.session.couponCode = "";
+  req.session.couponMessage = "ยกเลิกการใช้คูปองแล้ว";
+  req.session.save((err) => {
+    if (err) return next(err);
+    res.redirect("/cart");
+  });
 });
 
 router.post("/cart/remove/:id", (req, res, next) => {
@@ -166,10 +324,19 @@ router.post("/checkout", async (req, res, next) => {
     const address = String(req.body?.address || "").trim();
     const postalCode = String(req.body?.postalCode || "").trim();
 
-    const { items, total, syncedCart } = await cartDetails(
-      req.session.cart || {},
-    );
+    const {
+      items,
+      total: subtotal,
+      syncedCart,
+    } = await cartDetails(req.session.cart || {});
     req.session.cart = syncedCart;
+
+    const { member, orderHistory, lookupPhone } = await getMemberAndOrders(req);
+    const couponState = calculateMemberCoupon(
+      subtotal,
+      member,
+      req.session.couponCode,
+    );
 
     if (
       !customerName ||
@@ -178,11 +345,18 @@ router.post("/checkout", async (req, res, next) => {
       !/^\d{5}$/.test(postalCode) ||
       items.length === 0
     ) {
-      const { member, orderHistory, lookupPhone } =
-        await getMemberAndOrders(req);
       return res.status(400).render("shop/cart", {
         items,
-        total,
+        subtotal,
+        discount: couponState.discount,
+        total: couponState.finalTotal,
+        couponCode: couponState.applied ? couponState.code : "",
+        couponError:
+          req.session.couponCode && !couponState.applied
+            ? couponState.error
+            : "",
+        couponMessage: "",
+        orderNotice: "",
         error:
           "กรุณากรอกชื่อ เบอร์โทร ที่อยู่ รหัสไปรษณีย์ 5 หลัก และเลือกสินค้าให้ครบถ้วน",
         member,
@@ -191,21 +365,26 @@ router.post("/checkout", async (req, res, next) => {
       });
     }
 
+    const deductedItems = [];
     for (const item of items) {
       const result = await Product.updateOne(
         { _id: item.product._id, stock: { $gte: item.quantity } },
         { $inc: { stock: -item.quantity } },
       );
       if (!result.modifiedCount) {
+        // คืนสต็อกรายการที่ตัดไปแล้วหากมีรายการถัดไปสต็อกไม่พอ
+        for (const doneItem of deductedItems) {
+          await Product.updateOne(
+            { _id: doneItem.product._id },
+            { $inc: { stock: doneItem.quantity } },
+          );
+        }
         return res.status(409).send("สต็อกเปลี่ยน กรุณากลับไปตรวจตะกร้า");
       }
+      deductedItems.push(item);
     }
 
-    const memberId =
-      req.session.customer?.id &&
-      mongoose.isValidObjectId(req.session.customer.id)
-        ? req.session.customer.id
-        : null;
+    const memberId = member ? member._id : null;
 
     const order = await Order.create({
       customer: memberId,
@@ -213,7 +392,10 @@ router.post("/checkout", async (req, res, next) => {
       phone,
       address,
       postalCode,
-      total,
+      subtotal,
+      discount: couponState.discount,
+      couponCode: couponState.applied ? couponState.code : "",
+      total: couponState.finalTotal,
       items: items.map((i) => ({
         product: i.product._id,
         name: i.product.name,
@@ -239,10 +421,77 @@ router.post("/checkout", async (req, res, next) => {
     req.session.orderIds.unshift(String(order._id));
 
     req.session.cart = {};
+    req.session.couponCode = "";
     req.session.save((err) => {
       if (err) return next(err);
       res.render("shop/success", { order });
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ลูกค้าส่งคำขอยกเลิกออเดอร์ (รอแอดมินยืนยันหลังร้าน)
+router.post("/orders/:id/cancel-request", async (req, res, next) => {
+  try {
+    const backUrl = safeRedirectPath(req.body?.redirectTo, "/profile");
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.redirect(backUrl);
+    }
+
+    const order = await Order.findById(req.params.id);
+    if (!order || !(await canCustomerManageOrder(req, order))) {
+      return res.redirect(backUrl);
+    }
+
+    if (["pending", "preparing"].includes(order.status)) {
+      order.previousStatus = order.status;
+      order.status = "cancel_requested";
+      order.cancelReason = String(req.body?.reason || "")
+        .trim()
+        .slice(0, 250);
+      order.cancelRequestedAt = new Date();
+      await order.save();
+
+      req.session.orderNotice = `ส่งคำขอยกเลิกออเดอร์ #${String(order._id).slice(-6).toUpperCase()} แล้ว กำลังรอแอดมินยืนยัน`;
+      return req.session.save((err) => {
+        if (err) return next(err);
+        res.redirect(backUrl);
+      });
+    }
+
+    res.redirect(backUrl);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ลูกค้ากดยืนยันว่าได้รับสินค้าเรียบร้อยแล้ว
+router.post("/orders/:id/confirm-received", async (req, res, next) => {
+  try {
+    const backUrl = safeRedirectPath(req.body?.redirectTo, "/profile");
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.redirect(backUrl);
+    }
+
+    const order = await Order.findById(req.params.id);
+    if (!order || !(await canCustomerManageOrder(req, order))) {
+      return res.redirect(backUrl);
+    }
+
+    if (order.status === "shipped") {
+      order.status = "completed";
+      order.customerConfirmedAt = new Date();
+      await order.save();
+
+      req.session.orderNotice = `ยืนยันรับสินค้าออเดอร์ #${String(order._id).slice(-6).toUpperCase()} เรียบร้อยแล้ว ขอบคุณที่อุดหนุน Krumby ค่ะ`;
+      return req.session.save((err) => {
+        if (err) return next(err);
+        res.redirect(backUrl);
+      });
+    }
+
+    res.redirect(backUrl);
   } catch (err) {
     next(err);
   }

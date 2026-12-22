@@ -8,6 +8,7 @@
   --choco-mid: #6E4F3A;
   --muted-rose: #9E5869;
   --blush-pink: #E8B4BC;
+  --logo-hover-pink: #F4AEC0;
   --soft-blush: #F6EAEB;
   --border-soft: rgba(61, 37, 22, 0.1);
   --text-muted: #7D6452;
@@ -70,7 +71,6 @@ body.is-admin-page footer {
   margin-right: -50vw !important;
 }
 
-/* เว้นระยะใต้ข้อความ Eyebrow ด้านบน (KRUMBY ADMIN / BACKOFFICE / LOGISTICS) ไม่ให้ชิดวรรณยุกต์ไทย */
 body.is-admin-page p:has(+ h1),
 body.is-admin-page div:has(+ h1),
 body.is-admin-page span:has(+ h1) {
@@ -111,7 +111,7 @@ section,
   scroll-margin-top: 88px;
 }
 
-/* ================= HEADER & ADMIN NAVBAR ================= */
+/* ================= HEADER, LOGO ICON & PINK HOVER ================= */
 header.krumby-navbar,
 header.krumby-admin-navbar,
 header:not(.krumby-navbar) {
@@ -150,6 +150,7 @@ header:not(.krumby-navbar):not(.krumby-admin-navbar):not(.profile-top-bar):not(.
 
 header.krumby-navbar .navbar-brand,
 header.krumby-admin-navbar .admin-brand-link,
+header a.brand-logo-link,
 header:not(.krumby-navbar):not(.krumby-admin-navbar) a {
   font-family: var(--font-serif) !important;
   font-size: 1.55rem;
@@ -158,6 +159,50 @@ header:not(.krumby-navbar):not(.krumby-admin-navbar) a {
   text-decoration: none !important;
   text-transform: lowercase;
   letter-spacing: 0.3px;
+  transition: color 0.25s ease, transform 0.2s ease;
+}
+
+.brand-logo-link {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  line-height: 1;
+}
+
+.brand-logo-link span {
+  color: inherit !important;
+}
+
+.brand-logo-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #FAF5EE;
+  border: 1.5px solid rgba(250, 245, 238, 0.78);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  flex-shrink: 0;
+  transition: transform 0.22s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* เอาเมาส์ชี้ที่โลโก้ร้านเปลี่ยนเป็นสีชมพูทุกหน้า */
+body header.krumby-navbar a.navbar-brand:hover,
+body header.krumby-admin-navbar a.admin-brand-link:hover,
+body header.profile-top-bar a.brand-logo-link:hover,
+body header.login-top-bar a.brand-logo-link:hover,
+body header a.brand-logo-link:hover,
+body header:not(.krumby-navbar):not(.krumby-admin-navbar):not(.profile-top-bar):not(.login-top-bar) > a:first-child:hover {
+  color: var(--logo-hover-pink) !important;
+  transform: translateY(-1px);
+}
+
+body header a.brand-logo-link:hover .brand-logo-icon,
+body header.krumby-navbar a.navbar-brand:hover .brand-logo-icon,
+body header.krumby-admin-navbar a.admin-brand-link:hover .brand-logo-icon {
+  border-color: var(--logo-hover-pink) !important;
+  box-shadow: 0 0 0 3px rgba(244, 174, 192, 0.38) !important;
+  transform: scale(1.07);
 }
 
 .admin-role-pill {
@@ -187,6 +232,7 @@ header:not(.krumby-navbar):not(.krumby-admin-navbar) a {
 
 .admin-store-link:hover {
   background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF !important;
 }
 
 header:not(.krumby-navbar):not(.krumby-admin-navbar) a[href="/cart"] {
@@ -195,6 +241,9 @@ header:not(.krumby-navbar):not(.krumby-admin-navbar) a[href="/cart"] {
 
 /* ================= LANGUAGE SWITCHER (TH / EN) ================= */
 .lang-switcher {
+  position: relative;
+  z-index: 1050;
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   background: rgba(255, 255, 255, 0.12);
@@ -205,6 +254,9 @@ header:not(.krumby-navbar):not(.krumby-admin-navbar) a[href="/cart"] {
 }
 
 .lang-btn {
+  position: relative;
+  z-index: 1051;
+  pointer-events: auto;
   background: transparent !important;
   color: rgba(250, 245, 238, 0.78) !important;
   border: none !important;
@@ -376,6 +428,15 @@ textarea {
   appearance: none;
 }
 
+select {
+  padding-right: 36px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236E4F3A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 15px 15px;
+  cursor: pointer;
+}
+
 textarea {
   min-height: 96px !important;
   height: auto !important;
@@ -403,6 +464,14 @@ textarea:focus {
   box-shadow: 0 0 0 3px rgba(158, 88, 105, 0.14);
 }
 
+details > summary {
+  list-style: none;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
 button:not(.profile-tab):not(.edit-avatar-btn):not(.logout-pill):not(.copy-btn):not(.add-circle-btn):not(.lang-btn):not(.krumby-modal-close):not(.qty-step-btn):not(.btn-close):not(.slide-dot):not(.cart-remove-btn),
 .btn {
   display: inline-flex;
@@ -422,11 +491,18 @@ button:not(.profile-tab):not(.edit-avatar-btn):not(.logout-pill):not(.copy-btn):
   transition: transform 0.15s ease, background 0.2s ease;
 }
 
-button:not(.profile-tab):not(.edit-avatar-btn):not(.logout-pill):not(.copy-btn):not(.add-circle-btn):not(.lang-btn):not(.krumby-modal-close):not(.qty-step-btn):not(.btn-close):not(.slide-dot):not(.cart-remove-btn):hover,
-.btn:hover {
+button:not(:disabled):not(.profile-tab):not(.edit-avatar-btn):not(.logout-pill):not(.copy-btn):not(.add-circle-btn):not(.lang-btn):not(.krumby-modal-close):not(.qty-step-btn):not(.btn-close):not(.slide-dot):not(.cart-remove-btn):hover,
+.btn:not(:disabled):hover {
   background: #543521;
   color: #FFFFFF;
   transform: translateY(-1px);
+}
+
+button:disabled,
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none !important;
 }
 
 td form button,
@@ -437,7 +513,6 @@ form[action*="delete"] button {
   font-size: 0.8rem !important;
 }
 
-/* ล็อกปุ่มลิงก์ในหน้า Admin (รวมถึงปุ่ม ← กลับ) ไม่ให้โดน .card ยืดเต็มความกว้าง */
 body.is-admin-page a[href^="/admin"]:not(.admin-brand-link) {
   display: inline-flex;
   align-items: center;
@@ -463,7 +538,6 @@ body.is-admin-page a[href^="/admin"]:not(.admin-brand-link):hover {
   border-color: var(--choco-deep);
 }
 
-/* เว้นระยะใต้ปุ่ม ← กลับ ภายในการ์ดฟอร์มเพิ่ม/แก้ไขสินค้า */
 body.is-admin-page .card > a[href^="/admin"],
 body.is-admin-page .card a[href="/admin/products"] {
   margin-bottom: 18px;
@@ -731,7 +805,8 @@ tbody tr:last-child td {
   }
 
   .admin-nav-inner {
-    padding: 8px 14px;
+    padding: 8px 12px;
+    gap: 6px;
   }
 
   .admin-role-pill {
@@ -740,8 +815,8 @@ tbody tr:last-child td {
   }
 
   .admin-store-link {
-    font-size: 0.68rem !important;
-    padding: 4px 9px;
+    font-size: 0.66rem !important;
+    padding: 4px 8px;
   }
 
   body.is-admin-page p:has(+ h1),
@@ -769,8 +844,18 @@ tbody tr:last-child td {
 
   header.krumby-navbar .navbar-brand,
   header.krumby-admin-navbar .admin-brand-link,
+  header a.brand-logo-link,
   header:not(.krumby-navbar):not(.krumby-admin-navbar) a {
-    font-size: 1.18rem;
+    font-size: 1.12rem;
+  }
+
+  .brand-logo-link {
+    gap: 6px;
+  }
+
+  .brand-logo-icon {
+    width: 25px;
+    height: 25px;
   }
 
   .lang-switcher {
@@ -804,6 +889,10 @@ tbody tr:last-child td {
   body.is-admin-page a[href^="/admin"]:not(.admin-brand-link) {
     padding: 5px 12px !important;
     font-size: 0.72rem !important;
+  }
+
+  .alert {
+    font-size: 0.78rem !important;
   }
 
   .card {
@@ -846,6 +935,12 @@ tbody tr:last-child td {
     padding: 8px 11px !important;
     font-size: 0.78rem !important;
     border-radius: 11px !important;
+  }
+
+  select {
+    padding-right: 32px !important;
+    background-position: right 10px center;
+    background-size: 13px 13px;
   }
 
   textarea {

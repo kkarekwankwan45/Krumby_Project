@@ -5,17 +5,29 @@ const User = require("../models/User");
 const Product = require("../models/Product");
 const Order = require("../models/Order");
 
-const ALLOWED_STATUSES = [
+// สถานะที่ใช้กรองดูรายการได้ (รวมปุ่มแจ้งเตือนคำขอยกเลิก)
+const FILTER_STATUSES = [
   "pending",
   "preparing",
   "shipped",
+  "cancel_requested",
   "completed",
   "cancelled",
 ];
 
-function requireAdmin(req, res, next) {
+// สถานะที่แอดมินเลือกปรับเองได้เท่านั้น (สำเร็จและยกเลิกต้องมาจากคำขอของลูกค้า)
+const MANUAL_STATUSES = ["pending", "preparing", "shipped"];
+
+async function requireAdmin(req, res, next) {
   if (!req.session || !req.session.isAdmin) {
     return res.redirect("/admin/login");
+  }
+  try {
+    res.locals.cancelRequestCount = await Order.countDocuments({
+      status: "cancel_requested",
+    });
+  } catch (_) {
+    res.locals.cancelRequestCount = 0;
   }
   next();
 }
@@ -40,6 +52,19 @@ function formProduct(body) {
     stock,
     imageUrl: (body.imageUrl || "").trim(),
   };
+}
+
+// คืนสต็อกสินค้ากลับเข้าร้านเมื่อแอดมินอนุมัติคำขอยกเลิกของลูกค้า
+async function restockOrderItems(order) {
+  for (const item of order.items || []) {
+    const productId = item.product;
+    const qty = Number(item.quantity || 0);
+    if (productId && qty > 0) {
+      await Product.findByIdAndUpdate(productId, {
+        $inc: { stock: qty },
+      });
+    }
+  }
 }
 
 // หน้าเข้าสู่ระบบ Admin
@@ -76,20 +101,24 @@ router.post("/logout", requireAdmin, (req, res) => {
   req.session.destroy(() => res.redirect("/"));
 });
 
-// หน้าจัดการหลัก (รองรับทั้ง /admin และ /admin/dashboard)
-router.get(["/", "/dashboard"], requireAdmin, async (req, res, next) => {
-  try {
-    const products = await Product.find().sort({ createdAt: -1 });
-    const orders = await Order.find().sort({ createdAt: -1 });
-    const totalSales = orders
-      .filter((o) => o.status !== "cancelled")
-      .reduce((sum, o) => sum + o.total, 0);
+// หน้าจัดการหลัก
+router.get(
+  ["/", "/dashboard", "/products"],
+  requireAdmin,
+  async (req, res, next) => {
+    try {
+      const products = await Product.find().sort({ createdAt: -1 });
+      const orders = await Order.find().sort({ createdAt: -1 });
+      const totalSales = orders
+        .filter((o) => o.status !== "cancelled")
+        .reduce((sum, o) => sum + o.total, 0);
 
-    res.render("admin/index", { products, orders, totalSales });
-  } catch (err) {
-    next(err);
-  }
-});
+      res.render("admin/index", { products, orders, totalSales });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 // ฟอร์มเพิ่มสินค้าใหม่
 router.get("/products/new", requireAdmin, (req, res) => {
@@ -154,25 +183,32 @@ router.post("/products/:id/delete", requireAdmin, async (req, res, next) => {
   }
 });
 
-// หน้าจัดการคำสั่งซื้อทั้งหมด (รองรับกรองตามสถานะ ?status=...)
+// หน้าจัดการคำสั่งซื้อทั้งหมด
 router.get("/orders", requireAdmin, async (req, res, next) => {
   try {
-    const activeStatus = ALLOWED_STATUSES.includes(req.query.status)
+    const activeStatus = FILTER_STATUSES.includes(req.query.status)
       ? req.query.status
       : "all";
 
     const filter = activeStatus === "all" ? {} : { status: activeStatus };
-    const orders = await Order.find(filter).sort({ createdAt: -1 });
-    const allOrders = await Order.find({}, "status");
+    const orders = await Order.find(filter).sort({ createdAt: -1 }).lean();
+    const allOrders = await Order.find({}, "status").lean();
 
     const counts = {
       all: allOrders.length,
-      pending: allOrders.filter((o) => o.status === "pending").length,
-      preparing: allOrders.filter((o) => o.status === "preparing").length,
-      shipped: allOrders.filter((o) => o.status === "shipped").length,
-      completed: allOrders.filter((o) => o.status === "completed").length,
-      cancelled: allOrders.filter((o) => o.status === "cancelled").length,
+      pending: 0,
+      preparing: 0,
+      shipped: 0,
+      cancel_requested: 0,
+      completed: 0,
+      cancelled: 0,
     };
+
+    allOrders.forEach((o) => {
+      if (typeof counts[o.status] === "number") {
+        counts[o.status] += 1;
+      }
+    });
 
     res.render("admin/orders", { orders, activeStatus, counts });
   } catch (err) {
@@ -180,24 +216,80 @@ router.get("/orders", requireAdmin, async (req, res, next) => {
   }
 });
 
-// อัปเดตสถานะคำสั่งซื้อ + ข้อมูลขนส่งและเลขพัสดุ
+// แอดมินกดยืนยันคำขอยกเลิกออเดอร์ที่ลูกค้าส่งเข้ามา + คืนสต็อกอัตโนมัติ
+router.post(
+  "/orders/:id/cancel-approve",
+  requireAdmin,
+  async (req, res, next) => {
+    try {
+      if (!mongoose.isValidObjectId(req.params.id)) return res.sendStatus(404);
+      const order = await Order.findById(req.params.id);
+      if (order && order.status === "cancel_requested") {
+        await restockOrderItems(order);
+        order.status = "cancelled";
+        order.cancelledAt = new Date();
+        await order.save();
+      }
+      const backUrl = req.get("Referrer") || "/admin/orders";
+      res.redirect(backUrl);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// แอดมินปฏิเสธคำขอยกเลิก (คืนสถานะกลับเป็นก่อนหน้าที่ลูกค้าส่งคำขอ)
+router.post(
+  "/orders/:id/cancel-reject",
+  requireAdmin,
+  async (req, res, next) => {
+    try {
+      if (!mongoose.isValidObjectId(req.params.id)) return res.sendStatus(404);
+      const order = await Order.findById(req.params.id);
+      if (order && order.status === "cancel_requested") {
+        order.status = ["pending", "preparing"].includes(order.previousStatus)
+          ? order.previousStatus
+          : "pending";
+        order.previousStatus = "";
+        order.cancelReason = "";
+        order.cancelRequestedAt = null;
+        await order.save();
+      }
+      const backUrl = req.get("Referrer") || "/admin/orders";
+      res.redirect(backUrl);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// อัปเดตสถานะจัดส่ง (อนุญาตเฉพาะ pending / preparing / shipped และล็อกออเดอร์ที่ปิดหรือมีคำขอลูกค้าแล้ว)
 router.post("/orders/:id/status", requireAdmin, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.sendStatus(404);
     const status = String(req.body.status || "");
-    if (!ALLOWED_STATUSES.includes(status)) {
-      return res.status(400).send("สถานะคำสั่งซื้อไม่ถูกต้อง");
+    if (!MANUAL_STATUSES.includes(status)) {
+      return res
+        .status(400)
+        .send("สถานะสำเร็จและยกเลิกต้องดำเนินการจากคำขอของลูกค้าเท่านั้น");
     }
 
-    const updateData = {
-      status,
-      courier: String(req.body.courier || "").trim(),
-      trackingNumber: String(req.body.trackingNumber || "").trim(),
-    };
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.sendStatus(404);
 
-    await Order.findByIdAndUpdate(req.params.id, updateData, {
-      runValidators: true,
-    });
+    const isLocked =
+      ["cancel_requested", "completed", "cancelled"].includes(order.status) ||
+      Boolean(order.customerConfirmedAt);
+
+    if (isLocked) {
+      const backUrl = req.get("Referrer") || "/admin/orders";
+      return res.redirect(backUrl);
+    }
+
+    order.status = status;
+    order.courier = String(req.body.courier || "").trim();
+    order.trackingNumber = String(req.body.trackingNumber || "").trim();
+    await order.save();
 
     const backUrl = req.get("Referrer") || "/admin/orders";
     res.redirect(backUrl);

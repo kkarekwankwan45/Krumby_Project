@@ -4,9 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Krumby · Homemade Bakery</title>
+    <link rel="icon" type="image/jpeg" href="/krumby-icon.jpeg?v=12" />
+    <link rel="shortcut icon" type="image/jpeg" href="/krumby-icon.jpeg?v=12" />
+    <link rel="apple-touch-icon" href="/krumby-icon.jpeg?v=12" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="/style.css?v=8" />
-    <script src="/lang.js?v=8" defer></script>
+    <link rel="stylesheet" href="/style.css?v=12" />
+    <script src="/lang.js?v=12" defer></script>
   </head>
   <body>
     <header class="navbar krumby-navbar px-2 px-sm-3 px-md-5 py-2 py-md-3">
@@ -14,13 +17,13 @@
         <!-- ซ้าย: ปุ่มเปลี่ยนภาษา TH / EN -->
         <div class="d-flex justify-content-start">
           <div class="lang-switcher">
-            <button type="button" class="lang-btn active" data-lang="th">TH</button>
-            <button type="button" class="lang-btn" data-lang="en">EN</button>
+            <button type="button" class="lang-btn active" data-lang="th" onclick="window.setKrumbyLang && window.setKrumbyLang('th')">TH</button>
+            <button type="button" class="lang-btn" data-lang="en" onclick="window.setKrumbyLang && window.setKrumbyLang('en')">EN</button>
           </div>
         </div>
 
-        <!-- กลาง: โลโก้ krumby -->
-        <a href="/" class="navbar-brand m-0 text-center">krumby</a>
+        <!-- กลาง: โลโก้ krumby (ไม่มีรูปไอคอนใน Navbar, ชี้แล้วเปลี่ยนสีชมพู) -->
+        <a href="/" class="navbar-brand brand-logo-link m-0 text-center">krumby</a>
 
         <!-- ขวา: ไอคอนสมาชิกและตะกร้า -->
         <nav class="d-flex align-items-center justify-content-end gap-2 gap-md-3">

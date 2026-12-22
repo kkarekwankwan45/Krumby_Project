@@ -22,7 +22,6 @@
     margin: 0;
   }
 
-  /* การ์ดรายการสินค้าในตะกร้า */
   .cart-item-card {
     background: #FFFFFF;
     border: 1px solid rgba(61, 37, 22, 0.08);
@@ -84,7 +83,6 @@
     border-radius: 999px !important;
   }
 
-  /* กล่องสรุปยอดและฟอร์มชำระเงิน */
   .cart-summary-panel {
     background: linear-gradient(180deg, #FBF2F3 0%, #FAF5EE 100%);
     border: 1px solid #EFE0E2;
@@ -98,8 +96,37 @@
     border: 1px solid rgba(61, 37, 22, 0.08);
     border-radius: 16px;
     padding: 12px 14px;
-    font-size: 0.86rem;
+    font-size: 0.84rem;
     color: var(--choco-deep);
+  }
+
+  .coupon-apply-box {
+    background: #FFFFFF;
+    border: 1.5px dashed #DFC2C8;
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+
+  .btn-coupon-use {
+    background: var(--muted-rose) !important;
+    color: #FFFFFF !important;
+    padding: 5px 14px !important;
+    font-size: 0.78rem !important;
+    white-space: nowrap;
+  }
+
+  .btn-coupon-use:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  .btn-coupon-remove {
+    background: #FDECEA !important;
+    color: #B71C1C !important;
+    padding: 4px 12px !important;
+    font-size: 0.75rem !important;
+    white-space: nowrap;
   }
 
   .shipping-bar-track {
@@ -126,7 +153,6 @@
     margin-top: 14px;
   }
 
-  /* ประวัติการสั่งซื้อ */
   .history-search-form {
     display: flex;
     gap: 8px;
@@ -162,6 +188,7 @@
   .cart-status-pill.is-pending { background: #FFF5E0; color: #9C6500; }
   .cart-status-pill.is-preparing { background: #E9F2FF; color: #1D5FA7; }
   .cart-status-pill.is-shipped { background: #E4F4F1; color: #166B5D; }
+  .cart-status-pill.is-cancel_requested { background: #FFF0E0; color: #C25900; }
   .cart-status-pill.is-completed { background: #E2F1E4; color: #2E7D32; }
   .cart-status-pill.is-cancelled { background: #FDECEA; color: #B71C1C; }
 
@@ -186,97 +213,86 @@
     border-top: 1px dashed rgba(61, 37, 22, 0.1);
   }
 
-  /* ================= COMPACT MOBILE LAYOUT (<= 575px) ================= */
+  .btn-confirm-received {
+    background: #2E7D32 !important;
+    color: #FFFFFF !important;
+    padding: 7px 16px !important;
+    font-size: 0.8rem !important;
+  }
+
+  .btn-confirm-received:hover {
+    background: #246628 !important;
+  }
+
+  .btn-cancel-req-outline {
+    background: #FFFFFF !important;
+    color: #B71C1C !important;
+    border: 1px solid #F1C4C0 !important;
+    padding: 6px 14px !important;
+    font-size: 0.78rem !important;
+  }
+
+  .btn-cancel-req-outline:hover {
+    background: #FDECEA !important;
+    color: #B71C1C !important;
+  }
+
+  .customer-confirmed-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #E2F1E4;
+    color: #2E7D32;
+    font-size: 0.76rem;
+    font-weight: 600;
+  }
+
+  .cancel-pending-banner {
+    background: #FFF6EB;
+    border: 1px solid #F5D5B0;
+    color: #9C4A00;
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+  }
+
   @media (max-width: 575.98px) {
-    .cart-page-title {
-      font-size: 1.28rem !important;
-    }
-
-    .cart-item-card {
-      padding: 12px;
-      gap: 10px;
-      border-radius: 16px;
-      align-items: flex-start;
-    }
-
-    .cart-item-thumb {
-      width: 54px;
-      height: 54px;
-      border-radius: 12px;
-      font-size: 1.25rem;
-    }
-
-    .cart-item-name {
-      font-size: 0.88rem !important;
-      margin-bottom: 2px;
-    }
-
-    .cart-item-meta {
-      font-size: 0.72rem;
-    }
-
-    .cart-item-subtotal {
-      font-size: 0.88rem;
-    }
-
-    .cart-remove-btn {
-      padding: 3px 10px !important;
-      font-size: 0.7rem !important;
-    }
-
-    .cart-summary-panel {
-      padding: 14px;
-      border-radius: 18px;
-    }
-
-    .cart-info-box {
-      padding: 10px 12px;
-      border-radius: 13px;
-      font-size: 0.76rem;
-    }
-
-    .checkout-form-card {
-      padding: 14px;
-      border-radius: 16px;
-    }
-
-    .checkout-form-card .form-label {
-      font-size: 0.76rem;
-      margin-bottom: 4px;
-    }
-
-    .history-search-form {
-      max-width: 100%;
-    }
-
-    .history-search-form input {
-      padding: 7px 13px !important;
-      font-size: 0.78rem !important;
-    }
-
-    .history-order-card {
-      padding: 14px;
-      border-radius: 16px;
-    }
-
-    .cart-status-pill {
-      padding: 3px 10px;
-      font-size: 0.68rem;
-    }
-
-    .history-items-box {
-      padding: 8px 11px;
-      border-radius: 12px;
-    }
-
-    .history-item-row {
-      font-size: 0.76rem;
-    }
+    .cart-page-title { font-size: 1.24rem !important; }
+    .cart-item-card { padding: 12px; gap: 10px; border-radius: 16px; align-items: flex-start; }
+    .cart-item-thumb { width: 54px; height: 54px; border-radius: 12px; font-size: 1.25rem; }
+    .cart-item-name { font-size: 0.88rem !important; margin-bottom: 2px; }
+    .cart-item-meta { font-size: 0.72rem; }
+    .cart-item-subtotal { font-size: 0.88rem; }
+    .cart-remove-btn { padding: 3px 10px !important; font-size: 0.7rem !important; }
+    .cart-summary-panel { padding: 14px; border-radius: 18px; }
+    .cart-info-box, .coupon-apply-box { padding: 10px 12px; border-radius: 13px; font-size: 0.76rem; }
+    .checkout-form-card { padding: 14px; border-radius: 16px; }
+    .checkout-form-card .form-label { font-size: 0.74rem; margin-bottom: 4px; }
+    .history-search-form { max-width: 100%; }
+    .history-search-form input { padding: 7px 13px !important; font-size: 0.78rem !important; }
+    .history-order-card { padding: 14px; border-radius: 16px; }
+    .cart-status-pill { padding: 3px 10px; font-size: 0.68rem; }
+    .history-items-box { padding: 8px 11px; border-radius: 12px; }
+    .history-item-row { font-size: 0.76rem; }
   }
 </style>
 
+<%
+  const safeSubtotal = typeof subtotal !== 'undefined' ? Number(subtotal) : Number(total || 0);
+  const safeDiscount = typeof discount !== 'undefined' ? Number(discount) : 0;
+  const safeFinalTotal = typeof total !== 'undefined' ? Number(total) : Math.max(0, safeSubtotal - safeDiscount);
+  const appliedCoupon = typeof couponCode !== 'undefined' ? couponCode : '';
+  const safeCouponErr = typeof couponError !== 'undefined' ? couponError : '';
+  const safeCouponMsg = typeof couponMessage !== 'undefined' ? couponMessage : '';
+  const safeOrderNotice = typeof orderNotice !== 'undefined' ? orderNotice : '';
+  const cancelRedirectUrl = member
+    ? '/profile?tab=orders#tab-orders'
+    : ('/cart' + (typeof lookupPhone !== 'undefined' && lookupPhone ? '?phone=' + encodeURIComponent(lookupPhone) : '') + '#history');
+%>
+
 <div class="cart-page-wrap">
-  <!-- หัวข้อหน้าตะกร้า -->
   <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3 mb-md-4">
     <div>
       <p class="mb-1 cart-section-label">SHOPPING BAG</p>
@@ -294,7 +310,12 @@
   <% } %>
 
   <% if (!items || items.length === 0) { %>
-    <!-- กรณีตะกร้าว่าง -->
+    <% if (safeCouponMsg) { %>
+      <div class="alert alert-info rounded-4 py-2 px-3 small fw-semibold mb-3" role="alert">
+        🎟️ <%= safeCouponMsg %> — เลือกซื้อขนมครบ ฿300 เพื่อรับส่วนลด 5% อัตโนมัติ
+      </div>
+    <% } %>
+
     <div class="card p-4 p-md-5 text-center mb-4 mb-md-5">
       <div class="mb-2" style="font-size: 2rem;">🛍️</div>
       <p class="mb-3" style="color: var(--text-muted);">ยังไม่มีขนมในตะกร้า</p>
@@ -305,9 +326,10 @@
   <% } else { %>
     <%
       const freeShipThreshold = 2000;
-      const remainingFreeShip = Math.max(0, freeShipThreshold - Number(total || 0));
-      const freeShipPercent = Math.min(100, Math.round((Number(total || 0) / freeShipThreshold) * 100));
-      const earnedPoints = Math.floor(Number(total || 0) / 100);
+      const remainingFreeShip = Math.max(0, freeShipThreshold - safeFinalTotal);
+      const freeShipPercent = Math.min(100, Math.round((safeFinalTotal / freeShipThreshold) * 100));
+      const earnedPoints = Math.floor(safeFinalTotal / 100);
+      const needForCoupon = Math.max(0, 300 - safeSubtotal);
     %>
     <div class="row g-3 g-lg-4 align-items-start mb-4 mb-md-5">
       <!-- ฝั่งซ้าย: รายการขนมในตะกร้า -->
@@ -352,14 +374,75 @@
         </div>
       </div>
 
-      <!-- ฝั่งขวา: สรุปยอด + ฟอร์มยืนยันสั่งซื้อ -->
+      <!-- ฝั่งขวา: สรุปยอด + คูปองส่วนลด + ฟอร์มยืนยันสั่งซื้อ -->
       <div class="col-12 col-lg-5">
         <div class="cart-summary-panel">
-          <div class="d-flex justify-content-between align-items-baseline mb-3">
-            <span class="fw-bold" style="color: var(--choco-deep); font-size: 0.96rem;">ยอดรวมทั้งหมด</span>
-            <span class="fw-bold" style="color: var(--choco-deep); font-size: 1.45rem; font-family: var(--font-serif);">
-              ฿<%= Number(total || 0).toLocaleString('th-TH') %>
-            </span>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center small mb-1" style="color: var(--text-muted);">
+              <span>ยอดรวมสินค้า</span>
+              <span>฿<%= safeSubtotal.toLocaleString('th-TH') %></span>
+            </div>
+
+            <% if (safeDiscount > 0) { %>
+              <div class="d-flex justify-content-between align-items-center small mb-1 fw-semibold" style="color: #2E7D32;">
+                <span>ส่วนลดคูปอง (<%= appliedCoupon %>)</span>
+                <span>−฿<%= safeDiscount.toLocaleString('th-TH') %></span>
+              </div>
+            <% } %>
+
+            <div class="d-flex justify-content-between align-items-baseline pt-2 mt-2" style="border-top: 1px dashed #DFCFC0;">
+              <span class="fw-bold" style="color: var(--choco-deep); font-size: 0.96rem;">ยอดชำระสุทธิ</span>
+              <span class="fw-bold" style="color: var(--choco-deep); font-size: 1.48rem; font-family: var(--font-serif);">
+                ฿<%= safeFinalTotal.toLocaleString('th-TH') %>
+              </span>
+            </div>
+          </div>
+
+          <!-- กล่องกดใช้คูปองสมาชิก -->
+          <div class="coupon-apply-box mb-2">
+            <% if (!member) { %>
+              <div class="d-flex justify-content-between align-items-center gap-2">
+                <span>🎟️ สมาชิกรับส่วนลด 5% (ขั้นต่ำ ฿300)</span>
+                <a href="/login" class="small fw-semibold text-decoration-none" style="color: var(--muted-rose); white-space: nowrap;">เข้าสู่ระบบ →</a>
+              </div>
+            <% } else if (appliedCoupon) { %>
+              <div class="d-flex justify-content-between align-items-center gap-2">
+                <div>
+                  <div class="fw-bold" style="color: #2E7D32;">✓ ใช้คูปอง <%= appliedCoupon %> แล้ว</div>
+                  <div class="small" style="color: var(--text-muted);">ประหยัดไป ฿<%= safeDiscount.toLocaleString('th-TH') %> (ลด 5%)</div>
+                </div>
+                <form method="post" action="/cart/coupon/remove" class="m-0">
+                  <button type="submit" class="btn btn-coupon-remove">ยกเลิกคูปอง</button>
+                </form>
+              </div>
+            <% } else { %>
+              <div class="d-flex justify-content-between align-items-center gap-2">
+                <div>
+                  <div class="fw-bold" style="color: var(--choco-deep);">🎟️ คูปองสมาชิก ลด 5%</div>
+                  <div class="small" style="color: var(--text-muted);">
+                    <% if (needForCoupon > 0) { %>
+                      ซื้อเพิ่มอีก ฿<%= needForCoupon.toLocaleString('th-TH') %> เพื่อใช้คูปอง (ขั้นต่ำ ฿300)
+                    <% } else { %>
+                      โค้ด KRUMBY5 · ใช้ได้ทันที!
+                    <% } %>
+                  </div>
+                </div>
+                <form method="post" action="/cart/coupon/apply" class="m-0">
+                  <input type="hidden" name="code" value="KRUMBY5">
+                  <% if (needForCoupon > 0) { %>
+                    <button type="submit" class="btn btn-coupon-use" disabled>กดใช้คูปอง</button>
+                  <% } else { %>
+                    <button type="submit" class="btn btn-coupon-use">กดใช้คูปอง</button>
+                  <% } %>
+                </form>
+              </div>
+            <% } %>
+
+            <% if (safeCouponErr) { %>
+              <div class="small mt-1 fw-semibold" style="color: #B71C1C;">⚠ <%= safeCouponErr %></div>
+            <% } else if (safeCouponMsg && !appliedCoupon) { %>
+              <div class="small mt-1" style="color: var(--text-muted);"><%= safeCouponMsg %></div>
+            <% } %>
           </div>
 
           <!-- แถบส่งฟรี -->
@@ -431,7 +514,7 @@
               </div>
 
               <button type="submit" class="btn w-100 py-2 mt-1">
-                ยืนยันสั่งซื้อ · ฿<%= Number(total || 0).toLocaleString('th-TH') %>
+                ยืนยันสั่งซื้อ · ฿<%= safeFinalTotal.toLocaleString('th-TH') %>
               </button>
             </form>
           </div>
@@ -440,7 +523,7 @@
     </div>
   <% } %>
 
-  <!-- ================= ประวัติการสั่งซื้อ ================= -->
+  <!-- ================= ประวัติการสั่งซื้อ (พร้อมปุ่มขอยกเลิก & ยืนยันรับสินค้า) ================= -->
   <section id="history" class="pt-3 pt-md-4" style="border-top: 1px solid rgba(61, 37, 22, 0.1);">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-end gap-2 gap-md-3 mb-3 mb-md-4">
       <div>
@@ -457,6 +540,12 @@
       </form>
     </div>
 
+    <% if (safeOrderNotice) { %>
+      <div class="alert alert-success rounded-4 py-2 px-3 small fw-semibold mb-3" role="alert">
+        ✓ <%= safeOrderNotice %>
+      </div>
+    <% } %>
+
     <% if (!orderHistory || orderHistory.length === 0) { %>
       <div class="card p-4 text-center">
         <p class="mb-0 small" style="color: var(--text-muted);">
@@ -468,15 +557,16 @@
         const statusLabels = {
           pending: 'รอดำเนินการ',
           preparing: 'กำลังเตรียมขนม',
-          shipped: 'จัดส่งแล้ว',
+          shipped: 'จัดส่งเรียบร้อย',
+          cancel_requested: 'รอยกเลิก (รอแอดมินยืนยัน)',
           completed: 'สำเร็จ',
-          cancelled: 'ยกเลิก'
+          cancelled: 'ยกเลิกแล้ว'
         };
       %>
       <div class="d-flex flex-column gap-3">
         <% orderHistory.forEach((order) => { %>
           <div class="history-order-card">
-            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
               <strong style="color: var(--choco-deep); font-size: 0.96rem;">
                 คำสั่งซื้อ #<%= String(order._id).slice(-6).toUpperCase() %>
               </strong>
@@ -505,13 +595,52 @@
                   <strong>฿<%= (Number(it.unitPrice || 0) * Number(it.quantity || 0)).toLocaleString('th-TH') %></strong>
                 </div>
               <% }) %>
+              <% if (order.discount > 0) { %>
+                <div class="history-item-row" style="color: #2E7D32;">
+                  <span>ส่วนลดคูปอง (<%= order.couponCode || 'KRUMBY5' %>)</span>
+                  <strong>−฿<%= Number(order.discount).toLocaleString('th-TH') %></strong>
+                </div>
+              <% } %>
             </div>
 
-            <div class="d-flex justify-content-between align-items-center pt-2 mt-2" style="border-top: 1px dashed rgba(61, 37, 22, 0.12);">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2 mt-2" style="border-top: 1px dashed rgba(61, 37, 22, 0.12);">
               <span class="small" style="color: var(--text-muted);">ยอดสุทธิ</span>
               <strong style="color: #9E4747; font-size: 1.05rem;">
                 ฿<%= Number(order.total || 0).toLocaleString('th-TH') %>
               </strong>
+            </div>
+
+            <!-- ปุ่มจัดการฝั่งลูกค้า: ขอยกเลิก / รอยกเลิก / ยืนยันรับสินค้า -->
+            <div class="mt-3">
+              <% if (order.status === 'pending' || order.status === 'preparing') { %>
+                <details>
+                  <summary class="btn btn-cancel-req-outline" style="list-style: none;">ขอยกเลิกออเดอร์</summary>
+                  <form method="post" action="/orders/<%= order._id %>/cancel-request" class="mt-2 p-3 rounded-4" style="background: #FFF9F8; border: 1px solid #F2D7D5;">
+                    <input type="hidden" name="redirectTo" value="<%= cancelRedirectUrl %>">
+                    <input type="hidden" name="phone" value="<%= order.phone %>">
+                    <label class="form-label small fw-semibold" style="color: var(--choco-deep);">เหตุผลที่ต้องการยกเลิก (ไม่บังคับ)</label>
+                    <input type="text" name="reason" placeholder="เช่น ต้องการเปลี่ยนรายการขนม หรือเปลี่ยนที่อยู่จัดส่ง" class="mb-2">
+                    <button type="submit" class="btn" style="background: #B71C1C; padding: 6px 16px; font-size: 0.78rem;">ส่งคำขอยกเลิกให้แอดมิน</button>
+                  </form>
+                </details>
+              <% } else if (order.status === 'cancel_requested') { %>
+                <div class="cancel-pending-banner">
+                  ⏳ <strong>ส่งคำขอยกเลิกแล้ว</strong> — กำลังรอแอดมินตรวจสอบและยืนยันหลังร้าน
+                  <% if (order.cancelReason) { %>
+                    <div class="mt-1 small">เหตุผล: <%= order.cancelReason %></div>
+                  <% } %>
+                </div>
+              <% } else if (order.status === 'shipped') { %>
+                <form method="post" action="/orders/<%= order._id %>/confirm-received" onsubmit="return confirm('ยืนยันว่าคุณได้รับสินค้าเรียบร้อยแล้วใช่หรือไม่?');" class="m-0">
+                  <input type="hidden" name="redirectTo" value="<%= cancelRedirectUrl %>">
+                  <input type="hidden" name="phone" value="<%= order.phone %>">
+                  <button type="submit" class="btn btn-confirm-received">✓ ยืนยันได้รับสินค้าแล้ว</button>
+                </form>
+              <% } else if (order.status === 'completed' && order.customerConfirmedAt) { %>
+                <span class="customer-confirmed-badge">
+                  ✓ ลูกค้ายืนยันได้รับสินค้าแล้ว · <%= new Date(order.customerConfirmedAt).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) %>
+                </span>
+              <% } %>
             </div>
           </div>
         <% }) %>
@@ -524,6 +653,13 @@
   document.querySelectorAll('.shipping-bar-fill[data-progress]').forEach((el) => {
     el.style.width = el.getAttribute('data-progress') + '%';
   });
+
+  if (window.location.hash === '#history') {
+    const historyEl = document.getElementById('history');
+    if (historyEl) {
+      historyEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
 </script>
 
 <%- include('../partials/footer') %>
