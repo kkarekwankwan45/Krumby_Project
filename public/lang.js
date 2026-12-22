@@ -102,6 +102,9 @@
     ["ยังไม่มีขนมในตะกร้า", "Your cart is currently empty"],
     ["ส่งฟรีเมื่อซื้อครบ ฿2,000", "Free shipping over ฿2,000"],
     ["← เลือกดูเมนูขนมเพิ่ม", "← Continue Shopping"],
+    ["URL รูปภาพ (ไม่บังคับ)", "Image URL (Optional)"],
+    ["จำนวนคงเหลือ (ชิ้น)", "Stock (pcs)"],
+    ["ตัวอย่างรูปภาพสินค้า", "Product Image Preview"],
     ["เข้าสู่ระบบเพื่อสะสม", "Sign in to earn"],
     ["ไปเลือกขนม Krumby", "Explore Krumby Menu"],
     ["เบอร์โทรศัพท์จัดส่ง", "Delivery Phone Number"],
@@ -118,6 +121,7 @@
     ["ยอดรวมทั้งหมด", "Subtotal"],
     ["ยอดรวมสุทธิ:", "Net Total:"],
     ["คัดลอกเลขพัสดุ", "Copy Tracking"],
+    ["รายการสั่งซื้อ", "Orders"],
     ["ตะกร้าสินค้า", "Shopping Cart"],
     ["ยืนยันสั่งซื้อ", "Confirm Order"],
     ["คูปองของฉัน", "My Coupons"],
@@ -125,6 +129,9 @@
     ["ข้อมูลพัสดุ:", "Tracking:"],
     ["บันทึกข้อมูล", "Save Changes"],
     ["บันทึกสถานะ", "Save Status"],
+    ["แก้ไขสินค้า", "Edit Product"],
+    ["เพิ่มสินค้าใหม่", "Add New Product"],
+    ["ราคา (บาท)", "Price (THB)"],
     ["รอดำเนินการ", "Pending"],
     ["ออกจากระบบ", "Sign Out"],
     ["เข้าสู่ระบบ →", "Sign In →"],
@@ -132,6 +139,7 @@
     ["ดูโปรไฟล์ →", "View Profile →"],
     ["ที่อยู่จัดส่ง:", "Address:"],
     ["คัดลอกลิงก์", "Copy Link"],
+    ["รายละเอียด", "Description"],
     ["ชื่อที่แสดง", "Display Name"],
     ["ชื่อผู้ซื้อ", "Customer Name"],
     ["ยอดสุทธิ", "Net Total"],
@@ -141,7 +149,11 @@
     ["พร้อมใช้", "Available"],
     ["สั่งเมื่อ:", "Ordered:"],
     ["ผู้รับ:", "Recipient:"],
+    ["ออเดอร์", "Orders"],
+    ["รายการ", "Items"],
     ["หน้าร้าน", "Shop"],
+    ["ประเภท", "Category"],
+    ["หมวดหมู่", "Category"],
     ["ขั้นต่ำ", "Min. spend"],
     ["ใช้ได้ถึง", "Valid until"],
     ["หมดอายุ", "Expired"],
@@ -151,13 +163,18 @@
     ["ชื่อเล่น", "Nickname"],
     ["ชิ้นละ", "Each"],
     ["จำนวน", "Qty"],
+    ["สต็อก", "Stock"],
+    ["ราคา", "Price"],
     ["ค้นหา", "Search"],
     ["ยกเลิก", "Cancel"],
     ["สำเร็จ", "Completed"],
+    ["บันทึก", "Save"],
     ["แก้ไข", "Edit"],
+    ["← กลับ", "← Back"],
     ["บัญชี", "Account"],
     ["แต้ม", "pts"],
     ["ชิ้น", "pcs"],
+    ["ชื่อ", "Name"],
     ["อีก", "only"],
     ["รวม", "Total"],
     ["ลบ", "Delete"],
@@ -176,15 +193,23 @@
   const originalTextMap = new WeakMap();
 
   function prepareAdminMobileUI() {
-    if (!window.location.pathname.startsWith("/admin")) return;
-    document.body.classList.add("is-admin-page");
+    if (window.location.pathname.startsWith("/admin")) {
+      document.body.classList.add("is-admin-page");
+    }
 
-    // ใส่ data-label จากหัวตารางให้ทุกช่อง <td> เพื่อให้แสดงเป็นการ์ดสวยๆ บนมือถือ
     document.querySelectorAll("table").forEach((table) => {
       const headers = Array.from(table.querySelectorAll("thead th")).map((th) =>
         th.textContent.trim(),
       );
       if (!headers.length) return;
+
+      if (
+        headers[0].includes("รูป") ||
+        headers[0].toLowerCase().includes("image")
+      ) {
+        table.classList.add("is-product-table");
+      }
+
       table.querySelectorAll("tbody tr").forEach((row) => {
         row.querySelectorAll("td").forEach((td, idx) => {
           if (!td.hasAttribute("data-label")) {
