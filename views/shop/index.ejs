@@ -1,137 +1,142 @@
 <%- include('../partials/header') %>
 
 <style>
+  /* ================= FULLSCREEN PRESENTATION ใช้เหมือนกันทั้งคอม แท็บแล็ต และมือถือ ================= */
+  html, body {
+    overflow: hidden !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    overscroll-behavior: none;
+  }
+
   main {
     max-width: none !important;
     padding: 0 !important;
     margin: 0 !important;
   }
 
-  /* ================= DESKTOP: FULLSCREEN PRESENTATION (>= 992px) ================= */
-  @media (min-width: 992px) {
-    html, body {
-      overflow: hidden !important;
-      height: 100vh !important;
-    }
-
-    .presentation-viewport {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      background-color: var(--cream-bg);
-    }
-
-    .slide-section {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100vh;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transform: translateY(7vh) scale(0.98);
-      transition:
-        opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-        visibility 0.8s;
-      z-index: 1;
-    }
-
-    .slide-section.is-above { transform: translateY(-7vh) scale(0.98); }
-    .slide-section.is-below { transform: translateY(7vh) scale(0.98); }
-
-    .slide-section.is-active {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      transform: translateY(0) scale(1);
-      z-index: 5;
-    }
-
-    .slide-anim {
-      opacity: 0;
-      transform: translateY(28px);
-      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .slide-anim-left {
-      opacity: 0;
-      transform: translateX(-40px);
-      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .slide-section.is-active .slide-anim,
-    .slide-section.is-active .slide-anim-left {
-      opacity: 1;
-      transform: translate(0, 0);
-    }
-    .delay-1 { transition-delay: 0.15s; }
-    .delay-2 { transition-delay: 0.28s; }
-    .delay-3 { transition-delay: 0.42s; }
-
-    #slide-menu {
-      overflow-y: auto;
-      overflow-x: hidden;
-      background-color: var(--cream-bg);
-      scroll-behavior: smooth;
-    }
-
-    .slide-dots {
-      position: fixed;
-      right: 22px;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 1040;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .slide-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(158, 88, 105, 0.65);
-      background: transparent !important;
-      padding: 0 !important;
-      cursor: pointer;
-      transition: all 0.25s ease;
-    }
-
-    .slide-dot.active {
-      background: var(--muted-rose) !important;
-      border-color: var(--muted-rose);
-      transform: scale(1.35);
-    }
-
-    body.on-hero-slide .slide-dot { border-color: rgba(250, 245, 238, 0.55); }
-    body.on-hero-slide .slide-dot.active { background: #FAF5EE !important; border-color: #FAF5EE; }
+  /* คุมสี Navbar ตามสไลด์ปัจจุบันแบบแม่นยำทั้งคอมและมือถือ */
+  body.has-hero.on-hero-slide header.krumby-navbar {
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+  body.has-hero:not(.on-hero-slide) header.krumby-navbar {
+    background-color: var(--choco-bar) !important;
+    box-shadow: 0 2px 12px rgba(37, 19, 10, 0.14) !important;
   }
 
-  /* ================= TABLET & MOBILE: CLEAN RESPONSIVE FLOW (<= 991px) ================= */
-  @media (max-width: 991.98px) {
-    .slide-dots {
-      display: none !important;
-    }
-    .presentation-viewport {
-      width: 100%;
-    }
-    .slide-section {
-      position: relative;
-      width: 100%;
-      opacity: 1;
-      visibility: visible;
-    }
-    #slide-hero {
-      min-height: 100dvh;
-    }
+  .presentation-viewport {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: var(--cream-bg);
   }
+
+  .slide-section {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(7vh) scale(0.97);
+    transition:
+      opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.75s;
+    will-change: opacity, transform;
+    z-index: 1;
+  }
+
+  #slide-hero,
+  #slide-about {
+    touch-action: none;
+  }
+
+  .slide-section.is-above { transform: translateY(-7vh) scale(0.97); }
+  .slide-section.is-below { transform: translateY(7vh) scale(0.97); }
+
+  .slide-section.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+    z-index: 5;
+  }
+
+  /* อนิเมชั่นข้อความและรูปภาพตอนเปลี่ยนหน้า (ทำงานทั้งคอม แท็บแล็ต และมือถือ) */
+  .slide-anim {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slide-anim-left {
+    opacity: 0;
+    transform: translateX(-38px) scale(1.03);
+    transition:
+      opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slide-section.is-active .slide-anim,
+  .slide-section.is-active .slide-anim-left {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  .delay-1 { transition-delay: 0.14s; }
+  .delay-2 { transition-delay: 0.26s; }
+  .delay-3 { transition-delay: 0.38s; }
+
+  #slide-menu {
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    background-color: var(--cream-bg);
+    scroll-behavior: smooth;
+  }
+
+  /* จุดบอกหน้าสไลด์ด้านขวา (แสดงทุกหน้าจอ) */
+  .slide-dots {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1040;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .slide-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(158, 88, 105, 0.65);
+    background: transparent !important;
+    padding: 0 !important;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .slide-dot.active {
+    background: var(--muted-rose) !important;
+    border-color: var(--muted-rose);
+    transform: scale(1.35);
+  }
+
+  body.on-hero-slide .slide-dot { border-color: rgba(250, 245, 238, 0.55); }
+  body.on-hero-slide .slide-dot.active { background: #FAF5EE !important; border-color: #FAF5EE; }
 
   .hero-box {
-    min-height: 100vh;
-    padding: 100px 24px 80px;
+    height: 100%;
+    padding: 96px 24px 72px;
     background: radial-gradient(circle at 50% 35%, #3B1F11 0%, #200F07 65%, #160904 100%);
     color: #FFFFFF;
   }
@@ -141,9 +146,9 @@
     bottom: 24px;
     left: 50%;
     transform: translateX(-50%);
-    color: rgba(250, 245, 238, 0.72);
-    font-size: 0.76rem;
-    letter-spacing: 1.5px;
+    color: rgba(250, 245, 238, 0.74);
+    font-size: 0.74rem;
+    letter-spacing: 1.8px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -151,6 +156,11 @@
     cursor: pointer;
     animation: bounceCue 2s infinite;
     z-index: 3;
+  }
+
+  .scroll-cue-dark {
+    color: rgba(61, 37, 22, 0.55);
+    bottom: 16px;
   }
 
   @keyframes bounceCue {
@@ -166,7 +176,7 @@
   }
   .hero-title {
     font-family: var(--font-serif);
-    font-size: clamp(2rem, 5.5vw, 4.3rem);
+    font-size: clamp(2.1rem, 5.5vw, 4.3rem);
     font-weight: 700;
     line-height: 1.16;
     margin: 0 0 16px;
@@ -196,7 +206,7 @@
 
   .about-heading {
     color: var(--choco-deep);
-    font-size: clamp(1.6rem, 3.2vw, 2.7rem);
+    font-size: clamp(1.55rem, 3.2vw, 2.7rem);
     line-height: 1.3;
   }
   .about-body {
@@ -207,7 +217,7 @@
 
   .menu-section-wrap {
     max-width: 1120px;
-    padding: 108px 24px 64px;
+    padding: 104px 24px 64px;
   }
 
   .cat-pill {
@@ -308,6 +318,8 @@
     background: #FFFFFF;
     padding: 26px 26px 28px;
     position: relative;
+    max-height: 92dvh;
+    overflow-y: auto;
     box-shadow: 0 24px 60px rgba(37, 19, 10, 0.22);
   }
   .krumby-modal-close {
@@ -410,16 +422,34 @@
 
   /* ================= RESPONSIVE ADJUSTMENTS FOR TABLET & PHONE ================= */
   @media (max-width: 991.98px) {
-    .hero-box {
-      min-height: 100dvh;
-      padding: 88px 20px 72px;
-    }
     .menu-section-wrap {
-      padding: 48px 18px 48px;
+      padding: 88px 20px 56px;
+    }
+    .slide-dots {
+      right: 12px;
+      gap: 10px;
+    }
+    .slide-dot {
+      width: 8px;
+      height: 8px;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    /* อนิเมชั่นรูปหน้า About บนมือถือให้เลื่อนลงมาจากด้านบนแทนด้านซ้าย */
+    .slide-anim-left {
+      transform: translateY(-28px) scale(1.04);
+    }
+    .about-body {
+      font-size: 0.92rem;
+      line-height: 1.7;
     }
   }
 
   @media (max-width: 575.98px) {
+    .hero-box {
+      padding: 84px 20px 68px;
+    }
     .hero-badge-text {
       letter-spacing: 1.8px;
       font-size: 0.7rem;
@@ -432,12 +462,8 @@
       padding: 10px 20px !important;
       font-size: 0.86rem !important;
     }
-    .about-body {
-      font-size: 0.92rem;
-      line-height: 1.7;
-    }
     .menu-section-wrap {
-      padding: 36px 14px 40px;
+      padding: 78px 14px 44px;
     }
     .cat-pill {
       padding: 6px 14px;
@@ -447,7 +473,6 @@
       height: 190px;
       border-radius: 14px;
     }
-    /* ปรับ Modal ให้พอดีหน้าจอมือถือ ไม่ล้น ไม่ต้องเลื่อน */
     .krumby-modal-content {
       padding: 20px 18px 22px;
       border-radius: 24px;
@@ -486,7 +511,7 @@
   }
 </style>
 
-<!-- จุดสลับหน้าด้านขวา (แสดงเฉพาะบนหน้าจอ Desktop) -->
+<!-- จุดสลับหน้าด้านขวา (แสดงทั้งคอม แท็บแล็ต และมือถือ) -->
 <div class="slide-dots" aria-label="สลับหน้าต่าง">
   <button type="button" class="slide-dot active" data-slide="0" title="หน้าแรก"></button>
   <button type="button" class="slide-dot" data-slide="1" title="เรื่องราวของเรา"></button>
@@ -523,20 +548,20 @@
     </div>
   </section>
 
-  <!-- ================= SLIDE 1: ABOUT เต็มหน้าจอ + รูปไล่เฉดด้านซ้าย ================= -->
+  <!-- ================= SLIDE 1: ABOUT เต็มหน้าจอ + รูปไล่เฉด ================= -->
   <section id="slide-about" class="slide-section about-fullscreen is-below">
     <div class="about-bg-fade slide-anim-left"></div>
 
     <div class="container position-relative px-3 px-md-4" style="max-width: 1120px; z-index: 2;">
       <div class="row justify-content-end">
-        <div class="col-12 col-lg-6 ps-lg-5">
-          <p class="mb-2 fw-semibold slide-anim" data-i18n="about_tag" style="letter-spacing: 2px; font-size: 0.76rem; color: var(--muted-rose);">
+        <div class="col-12 col-md-6 ps-md-4 ps-lg-5">
+          <p class="mb-2 fw-semibold slide-anim" data-i18n="about_tag" style="letter-spacing: 2px; font-size: 0.74rem; color: var(--muted-rose);">
             OUR CRAFT · ความพิถีพิถัน
           </p>
           <h2 class="fw-bold mb-3 mb-md-4 slide-anim delay-1 about-heading" data-i18n="about_title">
             “ความสุขเล็กๆ ในทุกคำที่อบสดใหม่”
           </h2>
-          <p class="mb-4 slide-anim delay-2 about-body" data-i18n="about_desc">
+          <p class="mb-3 mb-md-4 slide-anim delay-2 about-body" data-i18n="about_desc">
             ที่ Krumby เราคัดสรรดาร์กช็อกโกแลตแท้ เนยสดคุณภาพดี และวัตถุดิบธรรมชาติ อบสดใหม่ตามออเดอร์ทุกวัน เพื่อให้บราวนี่และคุกกี้ทุกกล่องหอมกรุ่น หนึบละมุน และหวานกำลังดี
           </p>
           <div class="slide-anim delay-3">
@@ -544,6 +569,11 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <div class="scroll-cue scroll-cue-dark go-slide-btn d-none d-sm-flex" data-target="2">
+      <span>MENU</span>
+      <span>↓</span>
     </div>
   </section>
 
@@ -705,7 +735,7 @@
 
 <script>
   (function () {
-    /* ================= 1. RESPONSIVE SLIDE & SCROLL CONTROLLER ================= */
+    /* ================= 1. FULLSCREEN PRESENTATION SLIDE CONTROLLER (ALL DEVICES) ================= */
     const slides = [
       document.getElementById('slide-hero'),
       document.getElementById('slide-about'),
@@ -717,19 +747,12 @@
 
     let currentSlide = 0;
     let isAnimating = false;
-    const isDesktop = () => window.innerWidth >= 992;
 
-    function goToSlide(index) {
+    function goToSlide(index, instant = false) {
       if (index < 0 || index >= slides.length) return;
+      if (!instant && (index === currentSlide || isAnimating)) return;
 
-      // บนมือถือ/แท็บแล็ต ให้เลื่อนหน้าจอไปยังส่วนนั้นอย่างนุ่มนวลแทนการล็อก 100vh
-      if (!isDesktop()) {
-        slides[index].scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
-      }
-
-      if (index === currentSlide || isAnimating) return;
-      isAnimating = true;
+      isAnimating = !instant;
       currentSlide = index;
 
       slides.forEach((slide, i) => {
@@ -750,9 +773,11 @@
         navbar.classList.toggle('is-scrolled', currentSlide > 0);
       }
 
-      setTimeout(() => {
-        isAnimating = false;
-      }, 820);
+      if (!instant) {
+        setTimeout(() => {
+          isAnimating = false;
+        }, 780);
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -763,17 +788,10 @@
         menuInner.appendChild(footerEl);
       }
 
-      // อัปเดตสี Navbar เวลาเลื่อนหน้าจอบนมือถือ/แท็บแล็ต
-      window.addEventListener('scroll', () => {
-        if (!isDesktop() && navbar) {
-          navbar.classList.toggle('is-scrolled', window.scrollY > 40);
-        }
-      }, { passive: true });
-
       if (window.location.hash === '#menu' || window.location.search.includes('category=')) {
-        goToSlide(2);
+        goToSlide(2, true);
       } else if (window.location.hash === '#about') {
-        goToSlide(1);
+        goToSlide(1, true);
       }
     });
 
@@ -784,11 +802,11 @@
       dot.addEventListener('click', () => goToSlide(Number(dot.dataset.slide)));
     });
 
-    // หมุนลูกกลิ้งเมาส์สลับสไลด์ (ทำงานเฉพาะ Desktop >= 992px)
+    // รองรับลูกกลิ้งเมาส์ (Desktop & Trackpad)
     window.addEventListener(
       'wheel',
       (e) => {
-        if (!isDesktop() || document.body.classList.contains('modal-open')) return;
+        if (document.body.classList.contains('modal-open')) return;
         if (Math.abs(e.deltaY) < 18) return;
 
         if (currentSlide === 2) {
@@ -806,8 +824,9 @@
       { passive: false }
     );
 
+    // รองรับปุ่มลูกศรบนคีย์บอร์ด
     window.addEventListener('keydown', (e) => {
-      if (!isDesktop() || document.body.classList.contains('modal-open')) return;
+      if (document.body.classList.contains('modal-open')) return;
       if (e.key === 'ArrowDown' || e.key === 'PageDown') {
         if (currentSlide < 2) {
           e.preventDefault();
@@ -821,6 +840,40 @@
         }
       }
     });
+
+    // รองรับการปัดหน้าจอบนมือถือและแท็บแล็ต (Touch Swipe พร้อมอนิเมชั่นเหมือนคอม)
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let menuWasAtTop = false;
+
+    window.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      menuWasAtTop = menuSlide.scrollTop <= 2;
+    }, { passive: true });
+
+    window.addEventListener('touchend', (e) => {
+      if (document.body.classList.contains('modal-open') || !e.changedTouches.length) return;
+      const diffX = touchStartX - e.changedTouches[0].clientX;
+      const diffY = touchStartY - e.changedTouches[0].clientY;
+
+      // ตรวจจับเฉพาะการปัดแนวตั้งที่ชัดเจน (ไม่รบกวนการแตะปุ่ม)
+      if (Math.abs(diffY) < 42 || Math.abs(diffY) < Math.abs(diffX)) return;
+
+      if (currentSlide === 2) {
+        if (diffY < -55 && menuWasAtTop && menuSlide.scrollTop <= 2) {
+          goToSlide(1);
+        }
+        return;
+      }
+
+      if (diffY > 0) {
+        goToSlide(currentSlide + 1);
+      } else {
+        goToSlide(currentSlide - 1);
+      }
+    }, { passive: true });
 
     /* ================= 2. AJAX CART & PRODUCT MODAL ================= */
     let toastTimer = null;

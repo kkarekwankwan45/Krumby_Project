@@ -47,6 +47,11 @@ main {
   padding: 96px 24px 64px;
 }
 
+section,
+[id] {
+  scroll-margin-top: 88px;
+}
+
 /* Header แถบเลื่อนตามตลอดเวลา (Fixed Top) */
 header.krumby-navbar,
 header:not(.krumby-navbar) {
@@ -140,9 +145,10 @@ header:not(.krumby-navbar) a[href="/cart"] {
   transform: translateY(-1px);
 }
 
-/* ================= ABOUT FULLSCREEN + FADE IMAGE ================= */
+/* ================= ABOUT FULLSCREEN + FADE IMAGE (ทุกหน้าจอ) ================= */
 .about-fullscreen {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
   position: relative;
   display: flex;
   align-items: center;
@@ -154,7 +160,7 @@ header:not(.krumby-navbar) a[href="/cart"] {
   position: absolute;
   top: 0;
   left: 0;
-  width: 62%;
+  width: 60%;
   height: 100%;
   background-image: url('https://images.unsplash.com/photo-1589375025852-a66cdd127efb?auto=format&fit=crop&w=1400&q=85');
   background-size: cover;
@@ -169,7 +175,7 @@ header:not(.krumby-navbar) a[href="/cart"] {
   background: linear-gradient(
     90deg,
     rgba(250, 245, 238, 0.05) 0%,
-    rgba(250, 245, 238, 0.35) 55%,
+    rgba(250, 245, 238, 0.38) 55%,
     rgba(250, 245, 238, 0.92) 85%,
     var(--cream-bg) 100%
   );
@@ -328,23 +334,29 @@ tbody tr:last-child td {
     padding: 84px 18px 48px;
   }
 
+  .about-bg-fade {
+    width: 56%;
+  }
+}
+
+/* บนมือถือแนวตั้ง (< 768px): รูปไล่เฉดจากด้านบนลงล่าง เต็มจอ 100dvh พอดี */
+@media (max-width: 767.98px) {
   .about-fullscreen {
-    min-height: auto;
     align-items: flex-end;
-    padding-top: 320px;
-    padding-bottom: 56px;
+    padding-bottom: 52px;
   }
 
   .about-bg-fade {
     width: 100%;
-    height: 360px;
+    height: 54%;
   }
 
   .about-bg-fade::after {
     background: linear-gradient(
       180deg,
-      rgba(250, 245, 238, 0.05) 0%,
-      rgba(250, 245, 238, 0.55) 68%,
+      rgba(250, 245, 238, 0.04) 0%,
+      rgba(250, 245, 238, 0.35) 55%,
+      rgba(250, 245, 238, 0.92) 86%,
       var(--cream-bg) 100%
     );
   }
@@ -352,7 +364,7 @@ tbody tr:last-child td {
 
 @media (max-width: 575.98px) {
   main {
-    padding: 74px 14px 40px;
+    padding: 76px 14px 40px;
   }
 
   header.krumby-navbar .navbar-brand,
@@ -375,30 +387,53 @@ tbody tr:last-child td {
     height: 16px;
   }
 
-  .about-fullscreen {
-    padding-top: 230px;
-    padding-bottom: 44px;
-  }
-
-  .about-bg-fade {
-    height: 270px;
-  }
-
   .card {
     border-radius: 18px !important;
   }
 
-  table {
+  /* จัดตารางหน้า Admin บนมือถือให้แสดงเป็นการ์ดเรียงลง ไม่โดนตัดขอบ */
+  table,
+  thead,
+  tbody,
+  th,
+  td,
+  tr {
     display: block;
-    overflow-x: auto;
-    white-space: nowrap;
-    border-radius: 16px;
+    width: 100%;
   }
 
-  thead th,
+  thead {
+    display: none;
+  }
+
+  table {
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  tbody tr {
+    background: #FFFFFF;
+    border: 1px solid rgba(61, 37, 22, 0.08);
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 20px rgba(61, 37, 22, 0.04);
+  }
+
   tbody td {
-    padding: 12px 14px;
-    font-size: 0.82rem;
+    padding: 6px 0;
+    border-bottom: none;
+    font-size: 0.9rem;
+  }
+
+  tbody td:last-child {
+    padding-top: 10px;
+    margin-top: 6px;
+    border-top: 1px dashed rgba(61, 37, 22, 0.1);
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
   footer {
