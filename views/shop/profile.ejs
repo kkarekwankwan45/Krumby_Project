@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>โปรไฟล์สมาชิก - Krumby</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="/style.css" />
-  <script src="/lang.js" defer></script>
+  <link rel="stylesheet" href="/style.css?v=3" />
+  <script src="/lang.js?v=3" defer></script>
   <style>
     .profile-top-bar {
       background-color: var(--choco-bar) !important;
-      padding: 12px 20px !important;
+      padding: 10px 18px !important;
       position: fixed !important;
       top: 0;
       left: 0;
@@ -22,8 +22,8 @@
       box-shadow: 0 2px 12px rgba(37, 19, 10, 0.14);
     }
     .profile-close-btn {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.16);
       color: var(--cream-bg) !important;
@@ -32,7 +32,7 @@
       justify-content: center;
       text-decoration: none !important;
       font-family: var(--font-thai) !important;
-      font-size: 0.95rem !important;
+      font-size: 0.9rem !important;
       font-weight: 500 !important;
       transition: background 0.2s;
     }
@@ -40,10 +40,10 @@
       background: rgba(255, 255, 255, 0.28);
     }
     .profile-main {
-      max-width: 880px;
+      max-width: 860px;
       width: 100%;
       margin: 0 auto;
-      padding: 96px 20px 64px !important;
+      padding: 92px 20px 60px !important;
     }
     .member-card {
       background: #FFFFFF;
@@ -53,9 +53,9 @@
       box-shadow: 0 18px 45px rgba(74, 44, 24, 0.06);
     }
     .member-banner {
-      height: 76px;
+      height: 74px;
       background: linear-gradient(120deg, #F6E6E8 0%, #F4EAE0 55%, #EADBC8 100%);
-      padding: 16px 20px;
+      padding: 14px 18px;
       display: flex;
       justify-content: flex-end;
       align-items: flex-start;
@@ -65,12 +65,12 @@
       color: #4A2C18;
       border: 1px solid #E5D5C5;
       border-radius: 999px;
-      padding: 5px 14px;
-      font-size: 0.8rem;
+      padding: 5px 13px;
+      font-size: 0.78rem;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       cursor: pointer;
       transition: all 0.2s;
     }
@@ -80,14 +80,14 @@
     }
     .avatar-wrap {
       position: relative;
-      width: 92px;
-      height: 92px;
-      margin-top: -46px;
+      width: 88px;
+      height: 88px;
+      margin-top: -44px;
       margin-bottom: 12px;
     }
     .avatar-img, .avatar-fallback {
-      width: 92px;
-      height: 92px;
+      width: 88px;
+      height: 88px;
       border-radius: 50%;
       border: 4px solid #FFFFFF;
       box-shadow: 0 6px 18px rgba(74, 44, 24, 0.12);
@@ -97,7 +97,7 @@
       background: #4A2C18;
       color: #FFF;
       font-family: var(--font-serif);
-      font-size: 2.2rem;
+      font-size: 2rem;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -107,14 +107,14 @@
       position: absolute;
       bottom: 2px;
       right: 2px;
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       background: #B46A7C;
       color: #FFFFFF;
       border: 2px solid #FFFFFF;
       padding: 0;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -123,7 +123,7 @@
     }
     .member-name-serif {
       font-family: var(--font-serif);
-      font-size: 1.55rem;
+      font-size: 1.5rem !important;
       font-weight: 700;
       color: #3D2516;
       line-height: 1.25;
@@ -132,7 +132,7 @@
     }
     .points-number-serif {
       font-family: var(--font-serif);
-      font-size: 2.3rem;
+      font-size: 2.2rem;
       font-weight: 700;
       color: #3D2516;
       line-height: 1;
@@ -142,7 +142,7 @@
     }
     .profile-tabs-bar {
       display: flex;
-      gap: 24px;
+      gap: 22px;
       overflow-x: auto;
       scrollbar-width: none;
       border-bottom: 1px solid #E6D8C8;
@@ -153,14 +153,14 @@
       border: none;
       border-bottom: 2.5px solid transparent;
       border-radius: 0;
-      padding: 12px 2px;
+      padding: 10px 2px;
       color: #8A7260;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       cursor: pointer;
     }
     .profile-tab.active {
@@ -170,7 +170,7 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
     .coupon-badge-box {
-      width: 96px;
+      width: 92px;
       background: #F4E6E8;
       color: #9E5869;
       border-right: 2px dashed #DFC2C8;
@@ -178,7 +178,7 @@
     .order-status-pill {
       padding: 4px 12px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       background: #F4E6E8;
       color: #9E5869;
@@ -195,13 +195,13 @@
       background: #FAF5EE;
       padding: 10px 6px;
       border-radius: 14px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       text-align: center;
     }
     .step-item { color: #A69281; font-weight: 500; line-height: 1.3; }
     .step-item.done { color: #3D2516; font-weight: 700; }
     .step-dot {
-      width: 9px; height: 9px; border-radius: 50%;
+      width: 8px; height: 8px; border-radius: 50%;
       background: #DFD1C2; margin: 0 auto 4px;
     }
     .step-item.done .step-dot {
@@ -213,47 +213,80 @@
 
     @media (max-width: 767.98px) {
       .profile-main {
-        padding: 78px 14px 48px !important;
+        padding: 70px 12px 42px !important;
       }
       .points-divider {
         border-left: none;
         border-top: 1px dashed #E8D9CA;
-        padding-top: 16px;
+        padding-top: 14px;
+      }
+      .member-card {
+        border-radius: 20px;
       }
       .member-banner {
-        height: 64px;
-        padding: 12px 16px;
+        height: 58px;
+        padding: 10px 14px;
+      }
+      .logout-pill {
+        padding: 4px 10px;
+        font-size: 0.72rem;
       }
       .avatar-wrap {
-        width: 76px;
-        height: 76px;
-        margin-top: -38px;
+        width: 66px;
+        height: 66px;
+        margin-top: -33px;
+        margin-bottom: 10px;
       }
       .avatar-img, .avatar-fallback {
-        width: 76px;
-        height: 76px;
+        width: 66px;
+        height: 66px;
         border-width: 3px;
+        font-size: 1.6rem;
+      }
+      .edit-avatar-btn {
+        width: 22px;
+        height: 22px;
+        font-size: 0.65rem;
       }
       .member-name-serif {
-        font-size: 1.28rem;
+        font-size: 1.12rem !important;
+      }
+      .member-contact-info {
+        font-size: 0.74rem !important;
       }
       .points-number-serif {
-        font-size: 1.95rem;
+        font-size: 1.65rem;
       }
       .profile-tabs-bar {
-        gap: 16px;
+        gap: 14px;
       }
       .profile-tab {
-        font-size: 0.84rem;
-        padding: 10px 2px;
+        font-size: 0.78rem;
+        padding: 9px 2px;
       }
       .coupon-badge-box {
-        width: 72px;
-        font-size: 1.15rem !important;
+        width: 62px;
+        font-size: 1rem !important;
+      }
+      .order-card-title {
+        font-size: 0.86rem !important;
+      }
+      .order-card-date {
+        font-size: 0.7rem !important;
+      }
+      .order-status-pill {
+        font-size: 0.68rem;
+        padding: 3px 10px;
       }
       .status-steps {
-        font-size: 0.68rem;
+        font-size: 0.62rem;
         padding: 8px 4px;
+      }
+      .order-items-list {
+        font-size: 0.76rem !important;
+      }
+      .order-net-total {
+        font-size: 0.86rem !important;
       }
     }
   </style>
@@ -275,7 +308,7 @@
 
   <main class="profile-main">
     <% if (savedMessage) { %>
-      <div class="alert alert-success rounded-4 fw-semibold mb-3" role="alert">
+      <div class="alert alert-success rounded-4 fw-semibold mb-3 py-2 px-3 small" role="alert">
         ✓ <%= savedMessage %>
       </div>
     <% } %>
@@ -290,7 +323,7 @@
         </form>
       </div>
 
-      <div class="px-3 px-sm-4 px-md-5 pb-4">
+      <div class="px-3 px-sm-4 px-md-5 pb-3 pb-md-4">
         <div class="row align-items-center g-3 g-md-4">
           <div class="col-12 col-md-7">
             <div class="avatar-wrap">
@@ -306,12 +339,12 @@
               </button>
             </div>
 
-            <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
-              <span class="badge rounded-pill px-3 py-1" style="background: #F6E6E8; color: #9E5869; font-size: 0.72rem; letter-spacing: 0.8px;">
+            <div class="d-flex align-items-center flex-wrap gap-2 mb-1 mb-sm-2">
+              <span class="badge rounded-pill px-2 px-sm-3 py-1" style="background: #F6E6E8; color: #9E5869; font-size: 0.66rem; letter-spacing: 0.7px;">
                 KRUMBY MEMBER
               </span>
               <% if (member.nickname) { %>
-                <span class="badge rounded-pill px-3 py-1" style="background: #FAF2EA; color: #6E4F3A; border: 1px solid #EADBC8; font-size: 0.75rem; font-weight: 600;">
+                <span class="badge rounded-pill px-2 px-sm-3 py-1" style="background: #FAF2EA; color: #6E4F3A; border: 1px solid #EADBC8; font-size: 0.7rem; font-weight: 600;">
                   ชื่อเล่น: <%= member.nickname %>
                 </span>
               <% } %>
@@ -319,7 +352,7 @@
 
             <h1 class="member-name-serif"><%= member.displayName %></h1>
 
-            <div class="d-flex flex-wrap gap-2 gap-sm-3 small" style="color: #7D6452;">
+            <div class="d-flex flex-wrap gap-2 gap-sm-3 small member-contact-info" style="color: #7D6452;">
               <span>✉ <%= member.email || (member.provider === 'line' ? 'LINE Account' : 'Krumby Member') %></span>
               <% if (member.savedPhone) { %>
                 <span>📞 <%= member.savedPhone %></span>
@@ -328,13 +361,13 @@
           </div>
 
           <div class="col-12 col-md-5 points-divider ps-md-4 pt-md-3">
-            <p class="mb-1 small fw-semibold" style="color: #8A7260;">แต้มสะสมของคุณ</p>
+            <p class="mb-1 small fw-semibold" style="color: #8A7260; font-size: 0.76rem;">แต้มสะสมของคุณ</p>
             <div class="d-flex align-items-baseline gap-2 mb-1">
               <span class="points-number-serif"><%= points %></span>
-              <span class="fw-semibold" style="color: #3D2516;">แต้ม</span>
+              <span class="fw-semibold" style="color: #3D2516; font-size: 0.84rem;">แต้ม</span>
             </div>
-            <p class="mb-2 small" style="color: #8A7260;">ทุกยอดซื้อ ฿100 = 1 แต้ม</p>
-            <a href="/#menu" class="small fw-semibold text-decoration-none" style="color: #9E5869; border-bottom: 1.5px solid #9E5869; padding-bottom: 2px;">
+            <p class="mb-2 small" style="color: #8A7260; font-size: 0.74rem;">ทุกยอดซื้อ ฿100 = 1 แต้ม</p>
+            <a href="/#menu" class="small fw-semibold text-decoration-none" style="color: #9E5869; border-bottom: 1.5px solid #9E5869; padding-bottom: 2px; font-size: 0.78rem;">
               เลือกซื้อขนมสะสมแต้ม →
             </a>
           </div>
@@ -346,7 +379,7 @@
     <div id="editProfileBox" class="card p-3 p-md-4 mt-3" style="display: none;">
       <h3 class="h6 fw-bold mb-3" style="color: #3D2516;">แก้ไขข้อมูลสมาชิกและที่อยู่จัดส่งเริ่มต้น</h3>
       <form method="post" action="/profile/update">
-        <div class="row g-3">
+        <div class="row g-2 g-md-3">
           <div class="col-12 col-md-6">
             <label class="form-label small fw-semibold" style="color: #7D6452;">ชื่อที่แสดง</label>
             <input type="text" name="displayName" value="<%= member.displayName %>" required class="form-control">
@@ -401,12 +434,12 @@
         <div class="d-flex align-items-center justify-content-center fw-bold fs-4 flex-shrink-0 coupon-badge-box">
           5%
         </div>
-        <div class="flex-grow-1 p-3 px-sm-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div class="flex-grow-1 p-2 p-sm-3 px-3 px-sm-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div>
-            <h3 class="h6 fw-bold mb-1" style="color: #3D2516;">สิทธิ์สมาชิก ลด 5% ประจำเดือน</h3>
-            <p class="mb-0 small" style="color: #7D6452;">ขั้นต่ำ ฿300 · ใช้ได้ถึง <%= expiryLabel %></p>
+            <h3 class="fw-bold mb-1" style="color: #3D2516; font-size: 0.88rem;">สิทธิ์สมาชิก ลด 5% ประจำเดือน</h3>
+            <p class="mb-0" style="color: #7D6452; font-size: 0.74rem;">ขั้นต่ำ ฿300 · ใช้ได้ถึง <%= expiryLabel %></p>
           </div>
-          <span class="badge rounded-pill px-3 py-2 <%= isCouponExpired ? 'coupon-expired' : 'coupon-active' %>">
+          <span class="badge rounded-pill px-3 py-1 <%= isCouponExpired ? 'coupon-expired' : 'coupon-active' %>" style="font-size: 0.72rem;">
             <%= isCouponExpired ? 'หมดอายุ' : 'ใช้ได้' %>
           </span>
         </div>
@@ -416,7 +449,7 @@
     <!-- แท็บที่ 2: ประวัติการสั่งซื้อและสถานะการจัดส่ง -->
     <div id="tab-orders" class="tab-panel <%= orders.length > 0 ? 'active' : '' %>">
       <% if (orders.length === 0) { %>
-        <div class="card text-center py-5 px-3">
+        <div class="card text-center py-4 py-md-5 px-3">
           <p class="mb-3" style="color: #7D6452;">ยังไม่มีประวัติคำสั่งซื้อในบัญชีนี้</p>
           <div>
             <a href="/#menu" class="btn">ไปเลือกขนม Krumby</a>
@@ -440,8 +473,8 @@
             <div class="card p-3 p-md-4">
               <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                 <div>
-                  <strong style="color: #3D2516; font-size: 0.98rem;">คำสั่งซื้อ #<%= String(order._id).slice(-6).toUpperCase() %></strong>
-                  <span class="ms-2 small" style="color: #8A7260; font-size: 0.8rem;">
+                  <strong class="order-card-title" style="color: #3D2516; font-size: 0.96rem;">คำสั่งซื้อ #<%= String(order._id).slice(-6).toUpperCase() %></strong>
+                  <span class="ms-2 order-card-date" style="color: #8A7260; font-size: 0.78rem;">
                     <%= new Date(order.createdAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) %>
                   </span>
                 </div>
@@ -461,22 +494,22 @@
                 </div>
               <% } %>
 
-              <ul class="my-2 ps-3 small" style="color: #4A2C18;">
+              <ul class="my-2 ps-3 order-items-list" style="color: #4A2C18; font-size: 0.84rem;">
                 <% order.items.forEach((item) => { %>
                   <li class="mb-1"><%= item.name %> × <%= item.quantity %> — <strong>฿<%= (Number(item.unitPrice || 0) * Number(item.quantity || 0)).toLocaleString('th-TH') %></strong></li>
                 <% }) %>
               </ul>
 
               <% if (order.trackingNumber) { %>
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 my-2 p-2 px-3 rounded-3 small" style="background: #FAF5EE; color: #3D2516;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 my-2 p-2 px-3 rounded-3" style="background: #FAF5EE; color: #3D2516; font-size: 0.76rem;">
                   <span>🚚 <strong>ข้อมูลพัสดุ:</strong> <%= order.courier ? `${order.courier} · ` : '' %>เลขพัสดุ <strong style="font-family: monospace;"><%= order.trackingNumber %></strong></span>
-                  <button type="button" class="btn btn-sm copy-btn" data-copy="<%= order.trackingNumber %>" style="background: #FFFFFF; color: #3D2516; border: 1px solid #DFD1C2; padding: 4px 12px; font-size: 0.78rem;">คัดลอกเลขพัสดุ</button>
+                  <button type="button" class="btn btn-sm copy-btn" data-copy="<%= order.trackingNumber %>" style="background: #FFFFFF; color: #3D2516; border: 1px solid #DFD1C2; padding: 3px 10px; font-size: 0.72rem;">คัดลอกเลขพัสดุ</button>
                 </div>
               <% } %>
 
               <div class="d-flex justify-content-between align-items-center pt-2 mt-2" style="border-top: 1px dashed #EFE3D6;">
-                <span class="small" style="color: #8A7260;">ได้รับ +<%= Math.floor(Number(order.total || 0) / 100) %> แต้ม</span>
-                <span class="fw-bold" style="color: #3D2516; font-size: 0.98rem;">
+                <span style="color: #8A7260; font-size: 0.74rem;">ได้รับ +<%= Math.floor(Number(order.total || 0) / 100) %> แต้ม</span>
+                <span class="fw-bold order-net-total" style="color: #3D2516; font-size: 0.96rem;">
                   ยอดรวมสุทธิ: ฿<%= Number(order.total || 0).toLocaleString('th-TH') %>
                 </span>
               </div>
@@ -488,9 +521,9 @@
 
     <!-- แท็บที่ 3: ชวนเพื่อน -->
     <div id="tab-invite" class="tab-panel">
-      <div class="card p-4 p-md-5 text-center">
-        <h3 class="h5 fw-bold mb-2" style="color: #3D2516;">ชวนเพื่อนมาอร่อยกับบราวนี่ Krumby</h3>
-        <p class="small mb-3" style="color: #7D6452;">
+      <div class="card p-3 p-sm-4 p-md-5 text-center">
+        <h3 class="fw-bold mb-2" style="color: #3D2516; font-size: 1rem;">ชวนเพื่อนมาอร่อยกับบราวนี่ Krumby</h3>
+        <p class="mb-3" style="color: #7D6452; font-size: 0.8rem;">
           แชร์ลิงก์ร้านให้เพื่อนสั่งขนมโฮมเมดอบสดใหม่ไปด้วยกัน
         </p>
         <div class="d-flex flex-column flex-sm-row mx-auto gap-2" style="max-width: 440px;">

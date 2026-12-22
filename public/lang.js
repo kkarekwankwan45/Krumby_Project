@@ -54,7 +54,7 @@
     },
   };
 
-  // คู่คำแปลสำหรับทุกหน้า (เรียงจากประโยคยาวไปสั้นเพื่อไม่ให้แทนที่ซ้อนกัน)
+  // เรียงจากประโยคยาวไปสั้น และจำต้นฉบับไว้ใน WeakMap เพื่อไม่ให้ชื่อขนมภาษาอังกฤษเพี้ยน
   const globalPairs = [
     [
       "ยังไม่มีประวัติการสั่งซื้อในรอบนี้ (หากเคยสั่งซื้อไว้ สามารถกรอกเบอร์โทรด้านบนเพื่อค้นหาได้)",
@@ -100,6 +100,7 @@
     ["จัดการร้านค้า (Admin)", "Store Management (Admin)"],
     ["ประวัติการสั่งซื้อของคุณ", "Your Order History"],
     ["ยังไม่มีขนมในตะกร้า", "Your cart is currently empty"],
+    ["ส่งฟรีเมื่อซื้อครบ ฿2,000", "Free shipping over ฿2,000"],
     ["ไปเลือกขนม Krumby", "Explore Krumby Menu"],
     ["เบอร์โทรศัพท์จัดส่ง", "Delivery Phone Number"],
     ["กลับหน้าจัดการเมนู", "Back to Menu"],
@@ -115,6 +116,7 @@
     ["ยอดรวมสุทธิ:", "Net Total:"],
     ["คัดลอกเลขพัสดุ", "Copy Tracking"],
     ["ตะกร้าสินค้า", "Shopping Cart"],
+    ["ยืนยันสั่งซื้อ", "Confirm Order"],
     ["คูปองของฉัน", "My Coupons"],
     ["รหัสไปรษณีย์", "Postal Code"],
     ["ข้อมูลพัสดุ:", "Tracking:"],
@@ -123,12 +125,18 @@
     ["รอดำเนินการ", "Pending"],
     ["ออกจากระบบ", "Sign Out"],
     ["เมนูทั้งหมด", "Total Menu Items"],
+    ["ดูโปรไฟล์ →", "View Profile →"],
+    ["ที่อยู่จัดส่ง:", "Address:"],
     ["คัดลอกลิงก์", "Copy Link"],
     ["ชื่อที่แสดง", "Display Name"],
+    ["ชื่อผู้ซื้อ", "Customer Name"],
+    ["ยอดสุทธิ", "Net Total"],
     ["คำสั่งซื้อ", "Order"],
     ["จัดส่งแล้ว", "Shipped"],
     ["ชวนเพื่อน", "Invite Friends"],
     ["พร้อมใช้", "Available"],
+    ["สั่งเมื่อ:", "Ordered:"],
+    ["ผู้รับ:", "Recipient:"],
     ["ขั้นต่ำ", "Min. spend"],
     ["ใช้ได้ถึง", "Valid until"],
     ["หมดอายุ", "Expired"],
@@ -136,12 +144,14 @@
     ["ได้รับ", "Earned"],
     ["ชื่อเล่น:", "Nickname:"],
     ["ชื่อเล่น", "Nickname"],
+    ["ชิ้นละ", "Each"],
     ["ค้นหา", "Search"],
     ["ยกเลิก", "Cancel"],
     ["สำเร็จ", "Completed"],
     ["แก้ไข", "Edit"],
-    ["หรือ", "or"],
+    ["บัญชี", "Account"],
     ["แต้ม", "pts"],
+    ["รวม", "Total"],
     ["ลบ", "Delete"],
   ];
 
@@ -154,11 +164,12 @@
     ["เช่น Kwan", "e.g. Kwan"],
   ];
 
+  const originalTextMap = new WeakMap();
+
   function applyLanguage(lang) {
     localStorage.setItem("krumby_lang", lang);
     document.documentElement.lang = lang;
 
-    // 1. แปล Element ที่มี data-i18n
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
       if (dict[key] && dict[key][lang]) {
@@ -166,7 +177,6 @@
       }
     });
 
-    // 2. แปลข้อความทั่วไปทุกหน้า (Cart, Profile, Login, Admin)
     const walker = document.createTreeWalker(
       document.body,
       NodeFilter.SHOW_TEXT,
@@ -182,21 +192,25 @@
       ) {
         continue;
       }
-      const text = node.nodeValue;
-      if (!text || !text.trim()) continue;
-
-      let updated = text;
-      for (const [th, en] of globalPairs) {
-        if (lang === "en" && updated.includes(th)) {
-          updated = updated.replaceAll(th, en);
-        } else if (lang === "th" && updated.includes(en)) {
-          updated = updated.replaceAll(en, th);
-        }
+      if (!originalTextMap.has(node)) {
+        originalTextMap.set(node, node.nodeValue);
       }
-      if (updated !== text) node.nodeValue = updated;
+      const baseText = originalTextMap.get(node);
+      if (!baseText || !baseText.trim()) continue;
+
+      if (lang === "th") {
+        node.nodeValue = baseText;
+      } else {
+        let updated = baseText;
+        for (const [th, en] of globalPairs) {
+          if (updated.includes(th)) {
+            updated = updated.replaceAll(th, en);
+          }
+        }
+        node.nodeValue = updated;
+      }
     }
 
-    // 3. แปล placeholder ในช่องกรอกข้อมูล
     document
       .querySelectorAll("input[placeholder], textarea[placeholder]")
       .forEach((el) => {
@@ -208,7 +222,6 @@
         }
       });
 
-    // 4. อัปเดตสถานะปุ่ม TH / EN
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.lang === lang);
     });
@@ -237,7 +250,7 @@
     document.body.classList.add("has-hero");
 
     const onScroll = () => {
-      navbar.classList.toggle("is-scrolled", window.scrollY > 40);
+      navbar.classList.toggle("is-scrolled", window.scrollY > 30);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
