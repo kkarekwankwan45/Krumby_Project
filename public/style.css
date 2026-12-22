@@ -52,8 +52,9 @@ section,
   scroll-margin-top: 84px;
 }
 
-/* Header แถบเลื่อนตามตลอดเวลา (Fixed Top) */
+/* ================= HEADER & ADMIN NAVBAR ================= */
 header.krumby-navbar,
+header.krumby-admin-navbar,
 header:not(.krumby-navbar) {
   position: fixed;
   top: 0;
@@ -70,15 +71,26 @@ body.has-hero header.krumby-navbar:not(.is-scrolled) {
   box-shadow: none !important;
 }
 
-header:not(.krumby-navbar) {
+header:not(.krumby-navbar):not(.krumby-admin-navbar):not(.profile-top-bar) {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 12px max(16px, calc((100% - 1072px) / 2));
 }
 
+.admin-nav-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 header.krumby-navbar .navbar-brand,
-header:not(.krumby-navbar) a {
+header.krumby-admin-navbar .admin-brand-link,
+header:not(.krumby-navbar):not(.krumby-admin-navbar) a {
   font-family: var(--font-serif) !important;
   font-size: 1.58rem;
   font-weight: 700;
@@ -88,7 +100,36 @@ header:not(.krumby-navbar) a {
   letter-spacing: 0.3px;
 }
 
-header:not(.krumby-navbar) a[href="/cart"] {
+.admin-role-pill {
+  font-family: var(--font-thai);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(232, 180, 188, 0.2);
+  color: var(--blush-pink);
+  border: 1px solid rgba(232, 180, 188, 0.35);
+}
+
+.admin-store-link {
+  font-family: var(--font-thai) !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  color: var(--cream-bg) !important;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(253, 248, 242, 0.22);
+  border-radius: 999px;
+  padding: 5px 12px;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+.admin-store-link:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+header:not(.krumby-navbar):not(.krumby-admin-navbar) a[href="/cart"] {
   display: none !important;
 }
 
@@ -208,8 +249,8 @@ header:not(.krumby-navbar) a[href="/cart"] {
 }
 
 .card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 36px rgba(61, 37, 22, 0.08) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(61, 37, 22, 0.07) !important;
 }
 
 /* Footer แถบสีน้ำตาลเข้มเต็มความกว้าง */
@@ -217,7 +258,7 @@ footer {
   width: 100%;
   background-color: var(--choco-bar) !important;
   color: var(--cream-bg) !important;
-  padding: 34px 20px 38px !important;
+  padding: 32px 20px 36px !important;
   margin-top: auto;
   text-align: center !important;
 }
@@ -246,13 +287,13 @@ input[type="url"],
 select,
 textarea {
   width: 100%;
-  padding: 11px 16px;
+  padding: 10px 15px;
   border-radius: 14px;
   border: 1px solid rgba(61, 37, 22, 0.16);
   background: #FFFFFF;
   color: var(--choco-deep);
   font-family: var(--font-thai);
-  font-size: 0.94rem;
+  font-size: 0.92rem;
 }
 
 input:focus,
@@ -263,7 +304,7 @@ textarea:focus {
   box-shadow: 0 0 0 3px rgba(158, 88, 105, 0.14);
 }
 
-button:not(.profile-tab):not(.edit-avatar-btn):not(.logout-pill):not(.copy-btn):not(.add-circle-btn):not(.lang-btn):not(.krumby-modal-close):not(.qty-step-btn):not(.btn-close):not(.slide-dot),
+button:not(.profile-tab):not(.edit-avatar-btn):not(.logout-pill):not(.copy-btn):not(.add-circle-btn):not(.lang-btn):not(.krumby-modal-close):not(.qty-step-btn):not(.btn-close):not(.slide-dot):not(.cart-remove-btn),
 .btn {
   display: inline-flex;
   align-items: center;
@@ -275,14 +316,14 @@ button:not(.profile-tab):not(.edit-avatar-btn):not(.logout-pill):not(.copy-btn):
   background: var(--choco-deep);
   color: #FFFFFF;
   font-family: var(--font-thai);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   transition: transform 0.15s ease, background 0.2s ease;
 }
 
-button:not(.profile-tab):not(.edit-avatar-btn):not(.logout-pill):not(.copy-btn):not(.add-circle-btn):not(.lang-btn):not(.krumby-modal-close):not(.qty-step-btn):not(.btn-close):not(.slide-dot):hover,
+button:not(.profile-tab):not(.edit-avatar-btn):not(.logout-pill):not(.copy-btn):not(.add-circle-btn):not(.lang-btn):not(.krumby-modal-close):not(.qty-step-btn):not(.btn-close):not(.slide-dot):not(.cart-remove-btn):hover,
 .btn:hover {
   background: #543521;
   color: #FFFFFF;
@@ -293,17 +334,18 @@ td form button,
 form[action*="delete"] button {
   background: #FDECEA !important;
   color: #B71C1C !important;
-  padding: 6px 16px !important;
-  font-size: 0.84rem !important;
+  padding: 6px 15px !important;
+  font-size: 0.82rem !important;
 }
 
 main a[href^="/admin"] {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   padding: 8px 18px;
   border-radius: 999px;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 600;
   text-decoration: none;
   background: #FFFFFF;
@@ -330,13 +372,13 @@ thead th {
   background: #FAF5EE;
   color: var(--choco-deep);
   font-weight: 700;
-  font-size: 0.86rem;
-  padding: 15px 18px;
+  font-size: 0.84rem;
+  padding: 14px 16px;
   border-bottom: 1px solid rgba(61, 37, 22, 0.08);
 }
 
 tbody td {
-  padding: 16px 18px;
+  padding: 14px 16px;
   vertical-align: middle;
   border-bottom: 1px solid rgba(61, 37, 22, 0.06);
 }
@@ -356,7 +398,7 @@ tbody tr:last-child td {
   }
 }
 
-/* ================= MOBILE LANDSCAPE & PORTRAIT (<= 767px) ================= */
+/* ================= MOBILE & SMALL TABLET ADMIN CARD REDESIGN (<= 767px) ================= */
 @media (max-width: 767.98px) {
   .about-fullscreen {
     align-items: flex-end;
@@ -377,26 +419,190 @@ tbody tr:last-child td {
       var(--cream-bg) 100%
     );
   }
+
+  /* รีเซ็ตกล่องครอบตารางในหน้า Admin ไม่ให้ตัดขอบหรือมี Scroll แนวนอน */
+  body.is-admin-page .table-responsive,
+  body.is-admin-page .table-wrap,
+  body.is-admin-page div:has(> table) {
+    overflow: visible !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  /* แปลงทุกตาราง Admin (เมนู + คำสั่งซื้อ) ให้เป็นการ์ดแนวตั้งพร้อมป้ายชื่อคอลัมน์ */
+  body.is-admin-page table,
+  body.is-admin-page thead,
+  body.is-admin-page tbody,
+  body.is-admin-page tr,
+  body.is-admin-page td {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  body.is-admin-page thead {
+    display: none !important;
+  }
+
+  body.is-admin-page table {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+  }
+
+  body.is-admin-page tbody tr {
+    background: #FFFFFF !important;
+    border: 1px solid rgba(61, 37, 22, 0.1) !important;
+    border-radius: 18px !important;
+    padding: 14px !important;
+    margin-bottom: 12px !important;
+    box-shadow: 0 8px 20px rgba(61, 37, 22, 0.05) !important;
+  }
+
+  body.is-admin-page tbody td {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0 !important;
+    border-bottom: 1px dashed rgba(61, 37, 22, 0.08) !important;
+    font-size: 0.82rem !important;
+    text-align: right;
+    white-space: normal !important;
+    word-break: break-word;
+  }
+
+  body.is-admin-page tbody td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  /* ช่องแรก (ชื่อสินค้าพร้อมรูป หรือ รหัสคำสั่งซื้อ) แสดงเต็มความกว้างหัวการ์ด */
+  body.is-admin-page tbody td:first-child {
+    display: flex !important;
+    justify-content: flex-start;
+    align-items: center;
+    text-align: left;
+    font-weight: 700;
+    font-size: 0.9rem !important;
+    color: var(--choco-deep);
+    padding-top: 0 !important;
+    padding-bottom: 10px !important;
+    border-bottom: 1px solid rgba(61, 37, 22, 0.1) !important;
+  }
+
+  body.is-admin-page tbody td:first-child::before {
+    display: none;
+  }
+
+  body.is-admin-page tbody td img {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 10px !important;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  /* ช่องสุดท้าย (ปุ่ม แก้ไข / ลบ หรือฟอร์มอัปเดตสถานะจัดส่ง) */
+  body.is-admin-page tbody td:last-child {
+    border-bottom: none !important;
+    padding-top: 10px !important;
+    padding-bottom: 0 !important;
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: stretch;
+    gap: 8px;
+    text-align: left;
+  }
+
+  body.is-admin-page tbody td:last-child::before {
+    display: none;
+  }
+
+  body.is-admin-page tbody td:last-child > a,
+  body.is-admin-page tbody td:last-child > form {
+    flex: 1 1 110px;
+    margin: 0 !important;
+  }
+
+  body.is-admin-page tbody td:last-child > form button,
+  body.is-admin-page tbody td:last-child > a {
+    width: 100%;
+    padding: 8px 12px !important;
+    font-size: 0.78rem !important;
+  }
+
+  /* ฟอร์มอัปเดตสถานะและเลขพัสดุในหน้าจัดการคำสั่งซื้อ */
+  body.is-admin-page tbody td form select,
+  body.is-admin-page tbody td form input {
+    width: 100% !important;
+    margin-bottom: 6px;
+    padding: 7px 11px !important;
+    font-size: 0.78rem !important;
+    border-radius: 10px !important;
+  }
+
+  /* การ์ดสรุปตัวเลขและปุ่มด้านบนในหน้า Admin */
+  body.is-admin-page .card {
+    padding: 14px !important;
+    border-radius: 16px !important;
+  }
+
+  body.is-admin-page .admin-stats,
+  body.is-admin-page .stats-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  body.is-admin-page .admin-stats > :last-child:nth-child(odd),
+  body.is-admin-page .stats-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 /* ================= COMPACT PHONE TYPOGRAPHY & LAYOUT (<= 575px) ================= */
 @media (max-width: 575.98px) {
   body {
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     line-height: 1.55;
   }
 
-  main {
+  main,
+  main.admin-main-wrap {
     padding: 66px 12px 36px;
   }
 
-  h1, .h1 { font-size: 1.38rem !important; }
-  h2, .h2 { font-size: 1.18rem !important; }
-  h3, .h3 { font-size: 1rem !important; }
+  .admin-nav-inner {
+    padding: 9px 12px;
+  }
+
+  .admin-role-pill {
+    font-size: 0.56rem;
+    padding: 2px 7px;
+  }
+
+  .admin-store-link {
+    font-size: 0.7rem !important;
+    padding: 4px 10px;
+  }
+
+  h1, .h1 { font-size: 1.32rem !important; }
+  h2, .h2 { font-size: 1.12rem !important; }
+  h3, .h3 { font-size: 0.96rem !important; }
 
   header.krumby-navbar .navbar-brand,
-  header:not(.krumby-navbar) a {
-    font-size: 1.24rem;
+  header.krumby-admin-navbar .admin-brand-link,
+  header:not(.krumby-navbar):not(.krumby-admin-navbar) a {
+    font-size: 1.22rem;
   }
 
   .lang-switcher {
@@ -439,69 +645,24 @@ tbody tr:last-child td {
   input[type="url"],
   select,
   textarea {
-    padding: 9px 13px;
-    font-size: 0.84rem;
-    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    border-radius: 11px;
   }
 
-  button:not(.profile-tab):not(.edit-avatar-btn):not(.logout-pill):not(.copy-btn):not(.add-circle-btn):not(.lang-btn):not(.krumby-modal-close):not(.qty-step-btn):not(.btn-close):not(.slide-dot),
+  button:not(.profile-tab):not(.edit-avatar-btn):not(.logout-pill):not(.copy-btn):not(.add-circle-btn):not(.lang-btn):not(.krumby-modal-close):not(.qty-step-btn):not(.btn-close):not(.slide-dot):not(.cart-remove-btn),
   .btn {
-    padding: 8px 16px;
-    font-size: 0.8rem;
+    padding: 8px 15px;
+    font-size: 0.78rem;
   }
 
   main a[href^="/admin"] {
-    padding: 6px 13px;
-    font-size: 0.78rem;
-  }
-
-  /* จัดตารางหน้า Admin บนมือถือเป็นการ์ดเรียงลง */
-  table,
-  thead,
-  tbody,
-  th,
-  td,
-  tr {
-    display: block;
-    width: 100%;
-  }
-
-  thead {
-    display: none;
-  }
-
-  table {
-    background: transparent;
-    box-shadow: none;
-    border-radius: 0;
-  }
-
-  tbody tr {
-    background: #FFFFFF;
-    border: 1px solid rgba(61, 37, 22, 0.08);
-    border-radius: 16px;
-    padding: 12px 14px;
-    margin-bottom: 12px;
-    box-shadow: 0 6px 16px rgba(61, 37, 22, 0.04);
-  }
-
-  tbody td {
-    padding: 4px 0;
-    border-bottom: none;
-    font-size: 0.82rem;
-  }
-
-  tbody td:last-child {
-    padding-top: 8px;
-    margin-top: 6px;
-    border-top: 1px dashed rgba(61, 37, 22, 0.1);
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
+    padding: 6px 12px;
+    font-size: 0.76rem;
   }
 
   footer {
-    padding: 22px 14px 26px !important;
-    font-size: 0.78rem;
+    padding: 20px 14px 24px !important;
+    font-size: 0.74rem;
   }
 }

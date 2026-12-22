@@ -54,7 +54,6 @@
     },
   };
 
-  // เรียงจากประโยคยาวไปสั้น และจำต้นฉบับไว้ใน WeakMap เพื่อไม่ให้ชื่อขนมภาษาอังกฤษเพี้ยน
   const globalPairs = [
     [
       "ยังไม่มีประวัติการสั่งซื้อในรอบนี้ (หากเคยสั่งซื้อไว้ สามารถกรอกเบอร์โทรด้านบนเพื่อค้นหาได้)",
@@ -85,6 +84,7 @@
       "บราวนี่และเบเกอรี่โฮมเมด อบสดใหม่ทุกวัน",
       "Homemade brownies & bakery, freshly baked daily",
     ],
+    ["ยอดสั่งซื้อครบสิทธิ์ส่งฟรีแล้ว!", "Qualified for free shipping!"],
     ["เข้าสู่ระบบเพื่อดูบัญชีของคุณ", "Sign in to view your account"],
     ["จัดการคำสั่งซื้อและสถานะขนส่ง", "Orders & Shipping Management"],
     ["ยอดขายรวม (ไม่รวมยกเลิก)", "Total Revenue (Excl. Cancelled)"],
@@ -101,6 +101,8 @@
     ["ประวัติการสั่งซื้อของคุณ", "Your Order History"],
     ["ยังไม่มีขนมในตะกร้า", "Your cart is currently empty"],
     ["ส่งฟรีเมื่อซื้อครบ ฿2,000", "Free shipping over ฿2,000"],
+    ["← เลือกดูเมนูขนมเพิ่ม", "← Continue Shopping"],
+    ["เข้าสู่ระบบเพื่อสะสม", "Sign in to earn"],
     ["ไปเลือกขนม Krumby", "Explore Krumby Menu"],
     ["เบอร์โทรศัพท์จัดส่ง", "Delivery Phone Number"],
     ["กลับหน้าจัดการเมนู", "Back to Menu"],
@@ -113,6 +115,7 @@
     ["+ เพิ่มเมนูใหม่", "+ Add New Item"],
     ["กำลังเตรียมขนม", "Preparing"],
     ["กำลังแพ็กขนม", "Preparing"],
+    ["ยอดรวมทั้งหมด", "Subtotal"],
     ["ยอดรวมสุทธิ:", "Net Total:"],
     ["คัดลอกเลขพัสดุ", "Copy Tracking"],
     ["ตะกร้าสินค้า", "Shopping Cart"],
@@ -124,6 +127,7 @@
     ["บันทึกสถานะ", "Save Status"],
     ["รอดำเนินการ", "Pending"],
     ["ออกจากระบบ", "Sign Out"],
+    ["เข้าสู่ระบบ →", "Sign In →"],
     ["เมนูทั้งหมด", "Total Menu Items"],
     ["ดูโปรไฟล์ →", "View Profile →"],
     ["ที่อยู่จัดส่ง:", "Address:"],
@@ -137,6 +141,7 @@
     ["พร้อมใช้", "Available"],
     ["สั่งเมื่อ:", "Ordered:"],
     ["ผู้รับ:", "Recipient:"],
+    ["หน้าร้าน", "Shop"],
     ["ขั้นต่ำ", "Min. spend"],
     ["ใช้ได้ถึง", "Valid until"],
     ["หมดอายุ", "Expired"],
@@ -145,12 +150,15 @@
     ["ชื่อเล่น:", "Nickname:"],
     ["ชื่อเล่น", "Nickname"],
     ["ชิ้นละ", "Each"],
+    ["จำนวน", "Qty"],
     ["ค้นหา", "Search"],
     ["ยกเลิก", "Cancel"],
     ["สำเร็จ", "Completed"],
     ["แก้ไข", "Edit"],
     ["บัญชี", "Account"],
     ["แต้ม", "pts"],
+    ["ชิ้น", "pcs"],
+    ["อีก", "only"],
     ["รวม", "Total"],
     ["ลบ", "Delete"],
   ];
@@ -161,10 +169,31 @@
       "บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด",
       "House no., Street, District, Province",
     ],
+    ["ชื่อ-นามสกุลผู้รับ", "Recipient full name"],
     ["เช่น Kwan", "e.g. Kwan"],
   ];
 
   const originalTextMap = new WeakMap();
+
+  function prepareAdminMobileUI() {
+    if (!window.location.pathname.startsWith("/admin")) return;
+    document.body.classList.add("is-admin-page");
+
+    // ใส่ data-label จากหัวตารางให้ทุกช่อง <td> เพื่อให้แสดงเป็นการ์ดสวยๆ บนมือถือ
+    document.querySelectorAll("table").forEach((table) => {
+      const headers = Array.from(table.querySelectorAll("thead th")).map((th) =>
+        th.textContent.trim(),
+      );
+      if (!headers.length) return;
+      table.querySelectorAll("tbody tr").forEach((row) => {
+        row.querySelectorAll("td").forEach((td, idx) => {
+          if (!td.hasAttribute("data-label")) {
+            td.setAttribute("data-label", headers[idx] || "");
+          }
+        });
+      });
+    });
+  }
 
   function applyLanguage(lang) {
     localStorage.setItem("krumby_lang", lang);
@@ -229,7 +258,7 @@
 
   function injectAdminSwitcherIfNeeded() {
     const adminHeader = document.querySelector(
-      "header:not(.krumby-navbar):not(.profile-top-bar):not(.login-top-bar)",
+      "header:not(.krumby-navbar):not(.krumby-admin-navbar):not(.profile-top-bar):not(.login-top-bar)",
     );
     if (!adminHeader || adminHeader.querySelector(".lang-switcher")) return;
 
@@ -276,6 +305,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    prepareAdminMobileUI();
     injectAdminSwitcherIfNeeded();
     initNavbarScroll();
     const saved = localStorage.getItem("krumby_lang") || "th";
