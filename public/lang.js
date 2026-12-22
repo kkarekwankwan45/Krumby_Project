@@ -52,7 +52,6 @@
       th: "บราวนี่และเบเกอรี่โฮมเมด อบสดใหม่ทุกวัน",
       en: "Homemade brownies & bakery, freshly baked daily",
     },
-    // หน้าเข้าสู่ระบบ (Login)
     login_title: {
       th: "เข้าสู่ระบบเพื่อดูบัญชีของคุณ",
       en: "Sign in to view your account",
@@ -214,29 +213,48 @@
 
   const originalTextMap = new WeakMap();
 
+  function translateText(text, lang) {
+    if (lang === "th") return text;
+    let updated = text;
+    for (const [th, en] of globalPairs) {
+      if (updated.includes(th)) {
+        updated = updated.replaceAll(th, en);
+      }
+    }
+    return updated;
+  }
+
   function prepareAdminMobileUI() {
     if (window.location.pathname.startsWith("/admin")) {
       document.body.classList.add("is-admin-page");
     }
 
     document.querySelectorAll("table").forEach((table) => {
-      const headers = Array.from(table.querySelectorAll("thead th")).map((th) =>
-        th.textContent.trim(),
-      );
-      if (!headers.length) return;
+      const thNodes = table.querySelectorAll("thead th").length
+        ? table.querySelectorAll("thead th")
+        : table.querySelectorAll("tr:first-child th");
+      const headers = Array.from(thNodes).map((th) => th.textContent.trim());
 
+      const firstTdHasImg = Boolean(
+        table.querySelector("tbody td:first-child img"),
+      );
       if (
-        headers[0].includes("รูป") ||
-        headers[0].toLowerCase().includes("image")
+        firstTdHasImg ||
+        (headers[0] &&
+          (headers[0].includes("รูป") ||
+            headers[0].toLowerCase().includes("image")))
       ) {
         table.classList.add("is-product-table");
       }
 
+      if (!headers.length) return;
       table.querySelectorAll("tbody tr").forEach((row) => {
         row.querySelectorAll("td").forEach((td, idx) => {
-          if (!td.hasAttribute("data-label")) {
-            td.setAttribute("data-label", headers[idx] || "");
+          const label = headers[idx] || "";
+          if (!td.hasAttribute("data-label-th")) {
+            td.setAttribute("data-label-th", label);
           }
+          td.setAttribute("data-label", label);
         });
       });
     });
@@ -251,6 +269,11 @@
       if (dict[key] && dict[key][lang]) {
         el.textContent = dict[key][lang];
       }
+    });
+
+    document.querySelectorAll("td[data-label-th]").forEach((td) => {
+      const baseLabel = td.getAttribute("data-label-th") || "";
+      td.setAttribute("data-label", translateText(baseLabel, lang));
     });
 
     const walker = document.createTreeWalker(
@@ -273,18 +296,7 @@
       }
       const baseText = originalTextMap.get(node);
       if (!baseText || !baseText.trim()) continue;
-
-      if (lang === "th") {
-        node.nodeValue = baseText;
-      } else {
-        let updated = baseText;
-        for (const [th, en] of globalPairs) {
-          if (updated.includes(th)) {
-            updated = updated.replaceAll(th, en);
-          }
-        }
-        node.nodeValue = updated;
-      }
+      node.nodeValue = translateText(baseText, lang);
     }
 
     document
