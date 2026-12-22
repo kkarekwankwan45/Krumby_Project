@@ -47,7 +47,7 @@ main {
   padding: 96px 32px 64px;
 }
 
-/* ================= ADMIN GLOBAL CONTAINER (คุมขอบหน้าต่างไม่ให้ชิดจอทุกอุปกรณ์) ================= */
+/* ================= ADMIN GLOBAL CONTAINER & HEADINGS ================= */
 body.is-admin-page {
   padding: 96px max(32px, calc((100% - 1100px) / 2)) 0 !important;
 }
@@ -70,25 +70,40 @@ body.is-admin-page footer {
   margin-right: -50vw !important;
 }
 
+/* เว้นระยะใต้ข้อความ Eyebrow ด้านบน (KRUMBY ADMIN / BACKOFFICE / LOGISTICS) ไม่ให้ชิดวรรณยุกต์ไทย */
+body.is-admin-page p:has(+ h1),
+body.is-admin-page div:has(+ h1),
+body.is-admin-page span:has(+ h1) {
+  display: block;
+  margin-bottom: 8px !important;
+  line-height: 1.4 !important;
+  letter-spacing: 1.8px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
 body.is-admin-page h1 {
   font-size: clamp(1.5rem, 2.4vw, 2rem);
   font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.2px;
-  margin-top: 4px;
-  margin-bottom: 16px;
+  color: var(--choco-deep) !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0;
+  padding-top: 2px;
+  margin-top: 6px !important;
+  margin-bottom: 20px !important;
 }
 
 body.is-admin-page h2 {
   font-size: clamp(1.2rem, 2vw, 1.5rem);
   font-weight: 700;
-  line-height: 1.35;
-  margin-top: 24px;
+  color: var(--choco-deep) !important;
+  line-height: 1.45 !important;
+  margin-top: 28px;
   margin-bottom: 14px;
 }
 
 body.is-admin-page .card {
-  padding: 20px 22px;
+  padding: 24px 28px;
 }
 
 section,
@@ -422,17 +437,36 @@ form[action*="delete"] button {
   font-size: 0.8rem !important;
 }
 
+/* ล็อกปุ่มลิงก์ในหน้า Admin (รวมถึงปุ่ม ← กลับ) ไม่ให้โดน .card ยืดเต็มความกว้าง */
 body.is-admin-page a[href^="/admin"]:not(.admin-brand-link) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 8px 16px;
+  width: fit-content !important;
+  max-width: max-content;
+  align-self: flex-start !important;
+  padding: 8px 18px;
   border-radius: 999px;
   font-size: 0.84rem;
   font-weight: 600;
   text-decoration: none;
-  border: 1px solid rgba(61, 37, 22, 0.15);
+  background: #FFFFFF;
+  color: var(--choco-deep);
+  border: 1px solid rgba(61, 37, 22, 0.16);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+body.is-admin-page a[href^="/admin"]:not(.admin-brand-link):hover {
+  background: var(--choco-deep);
+  color: #FFFFFF;
+  border-color: var(--choco-deep);
+}
+
+/* เว้นระยะใต้ปุ่ม ← กลับ ภายในการ์ดฟอร์มเพิ่ม/แก้ไขสินค้า */
+body.is-admin-page .card > a[href^="/admin"],
+body.is-admin-page .card a[href="/admin/products"] {
+  margin-bottom: 18px;
 }
 
 table {
@@ -505,7 +539,6 @@ tbody tr:last-child td {
     );
   }
 
-  /* ถอดเงื่อนไข main ออก เพื่อให้แปลงตารางเป็นการ์ดได้ 100% ทุกหน้า Admin */
   body.is-admin-page .table-responsive,
   body.is-admin-page .table-wrap,
   body.is-admin-page div:has(> table) {
@@ -574,7 +607,6 @@ tbody tr:last-child td {
     flex-shrink: 0;
   }
 
-  /* การ์ดตารางรายการเมนู: รูปอยู่ซ้าย + ชื่อและรายละเอียดอยู่ขวา */
   body.is-admin-page table.is-product-table tbody tr,
   body.is-admin-page tbody tr:has(> td:first-child img) {
     display: grid !important;
@@ -647,7 +679,6 @@ tbody tr:last-child td {
     padding-top: 8px !important;
   }
 
-  /* แถวปุ่ม แก้ไข / ลบ ด้านล่างการ์ด */
   body.is-admin-page tbody td:last-child {
     border-bottom: none !important;
     padding-top: 10px !important;
@@ -672,7 +703,8 @@ tbody tr:last-child td {
 
   body.is-admin-page tbody td:last-child > a,
   body.is-admin-page tbody td:last-child > form button {
-    width: 100%;
+    width: 100% !important;
+    max-width: none !important;
     padding: 7px 12px !important;
     font-size: 0.76rem !important;
   }
@@ -712,14 +744,21 @@ tbody tr:last-child td {
     padding: 4px 9px;
   }
 
+  body.is-admin-page p:has(+ h1),
+  body.is-admin-page div:has(+ h1),
+  body.is-admin-page span:has(+ h1) {
+    font-size: 0.68rem;
+    margin-bottom: 6px !important;
+  }
+
   h1, .h1, body.is-admin-page h1 {
     font-size: 1.18rem !important;
-    line-height: 1.3;
-    margin-bottom: 12px !important;
+    line-height: 1.45 !important;
+    margin-bottom: 14px !important;
   }
   h2, .h2, body.is-admin-page h2 {
     font-size: 1.02rem !important;
-    line-height: 1.3;
+    line-height: 1.38 !important;
     margin-top: 18px !important;
     margin-bottom: 10px !important;
   }
@@ -762,9 +801,8 @@ tbody tr:last-child td {
     padding: 0 3.5px;
   }
 
-  /* ย่อขนาดปุ่มตัวกรองสถานะและปุ่มลิงก์หน้า Admin บนมือถือให้เรียงสวยไม่ใหญ่เกินจอ */
   body.is-admin-page a[href^="/admin"]:not(.admin-brand-link) {
-    padding: 5px 11px !important;
+    padding: 5px 12px !important;
     font-size: 0.72rem !important;
   }
 
@@ -773,7 +811,7 @@ tbody tr:last-child td {
   }
 
   body.is-admin-page .card {
-    padding: 13px 14px !important;
+    padding: 16px 15px !important;
     margin-bottom: 12px !important;
   }
 
@@ -793,7 +831,7 @@ tbody tr:last-child td {
   body.is-admin-page .card [style*="font-size: 1.8"],
   body.is-admin-page .card [style*="font-size: 1.7"] {
     font-size: 1.18rem !important;
-    line-height: 1.2 !important;
+    line-height: 1.25 !important;
     margin: 0 !important;
   }
 
