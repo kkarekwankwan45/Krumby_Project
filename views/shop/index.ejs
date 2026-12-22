@@ -1,475 +1,872 @@
 <%- include('../partials/header') %>
 
-<%
-  const searchQuery = typeof q !== 'undefined' ? q : '';
-  const currentCat = typeof activeCategory !== 'undefined' ? activeCategory : 'ทั้งหมด';
-%>
-
 <style>
-  /* การ์ดสินค้าสไตล์มินิมอล + ปุ่ม + มุมขวาล่างของรูป */
-  .product-card {
-    background: var(--cream-card);
-    border: 1px solid var(--border-soft);
-    border-radius: 22px;
-    padding: 16px;
-    box-shadow: 0 4px 18px rgba(67, 45, 30, 0.04);
+  /* ล็อกหน้าแรกให้เป็น Fullscreen Presentation (เฉพาะหน้า index) */
+  html, body {
+    overflow: hidden !important;
+    height: 100vh !important;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* โครงสร้างสไลด์เต็มหน้าจอ */
+  .presentation-viewport {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: var(--cream-bg);
+  }
+
+  .slide-section {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(7vh) scale(0.98);
+    transition:
+      opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.8s;
+    z-index: 1;
+  }
+
+  .slide-section.is-above {
+    transform: translateY(-7vh) scale(0.98);
+  }
+
+  .slide-section.is-below {
+    transform: translateY(7vh) scale(0.98);
+  }
+
+  .slide-section.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+    z-index: 5;
+  }
+
+  /* อนิเมชั่นข้อความและรูปตอนสลับเข้ามาในแต่ละหน้า */
+  .slide-anim {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slide-anim-left {
+    opacity: 0;
+    transform: translateX(-40px);
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slide-section.is-active .slide-anim,
+  .slide-section.is-active .slide-anim-left {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  .delay-1 { transition-delay: 0.15s; }
+  .delay-2 { transition-delay: 0.28s; }
+  .delay-3 { transition-delay: 0.42s; }
+
+  /* สไลด์ที่ 3 (เมนูขนม + FAQ + Footer) ให้เลื่อนด้านในได้ */
+  #slide-menu {
+    overflow-y: auto;
+    overflow-x: hidden;
+    background-color: var(--cream-bg);
+    scroll-behavior: smooth;
+  }
+
+  /* จุดบอกหน้าสไลด์ด้านขวา (Presentation Dots) */
+  .slide-dots {
+    position: fixed;
+    right: 22px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1040;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    transition: transform 0.2s, box-shadow 0.2s;
+    gap: 12px;
   }
-  .product-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 26px rgba(67, 45, 30, 0.08);
+
+  .slide-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(158, 88, 105, 0.65);
+    background: transparent !important;
+    padding: 0 !important;
+    cursor: pointer;
+    transition: all 0.25s ease;
   }
-  .product-thumb-wrap {
+
+  .slide-dot.active {
+    background: var(--muted-rose) !important;
+    border-color: var(--muted-rose);
+    transform: scale(1.35);
+  }
+
+  body.on-hero-slide .slide-dot {
+    border-color: rgba(250, 245, 238, 0.55);
+  }
+
+  body.on-hero-slide .slide-dot.active {
+    background: #FAF5EE !important;
+    border-color: #FAF5EE;
+  }
+
+  /* ปุ่มบอกให้เลื่อนลงด้านล่างของ Hero */
+  .scroll-cue {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(250, 245, 238, 0.72);
+    font-size: 0.8rem;
+    letter-spacing: 1.5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    animation: bounceCue 2s infinite;
+    z-index: 3;
+  }
+
+  @keyframes bounceCue {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, 7px); }
+  }
+
+  /* สไตล์ Hero / ปุ่ม / การ์ดสินค้า / Modal */
+  .hero-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2.6rem, 6vw, 4.4rem);
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 0 0 18px;
+  }
+  .hero-title-pink {
+    color: var(--blush-pink);
+    font-style: italic;
+  }
+  .btn-hero-white {
+    background: #FFFFFF !important;
+    color: var(--choco-hero) !important;
+    padding: 12px 28px !important;
+  }
+  .btn-hero-outline {
+    background: transparent !important;
+    color: #FFFFFF !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+    padding: 12px 28px !important;
+  }
+  .btn-hero-outline:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+  }
+
+  .cat-pill {
+    background: #FFFFFF;
+    color: var(--choco-deep);
+    border: 1px solid rgba(61, 37, 22, 0.12);
+    padding: 8px 20px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+  .cat-pill:hover {
+    background: #F4ECE4;
+    color: var(--choco-deep);
+  }
+  .cat-pill.active {
+    background: var(--choco-bar);
+    color: #FFFFFF;
+    border-color: var(--choco-bar);
+  }
+
+  .product-card-clickable { cursor: pointer; }
+  .product-img-wrap {
     position: relative;
     border-radius: 16px;
     overflow: hidden;
-    cursor: pointer;
-    background: var(--soft-blush);
+    height: 230px;
+    background: #F5ECE2;
   }
-  .product-thumb-wrap img {
-    width: 100%;
-    height: 215px;
-    object-fit: cover;
-    object-position: center;
-    display: block;
-    transition: transform 0.3s ease;
-  }
-  .product-thumb-wrap:hover img {
-    transform: scale(1.03);
-  }
-  .cat-pill {
+  .product-cat-badge {
     position: absolute;
-    top: 10px;
-    left: 10px;
-    background: rgba(255, 255, 255, 0.92);
+    top: 12px;
+    left: 12px;
+    background: rgba(255, 255, 255, 0.94);
     color: var(--choco-deep);
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     font-weight: 700;
-    padding: 3px 10px;
+    padding: 4px 12px;
     border-radius: 999px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   }
-  .quick-plus-btn {
+  .add-circle-btn {
     position: absolute;
-    bottom: 10px;
-    right: 10px;
+    bottom: 12px;
+    right: 12px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(232, 180, 188, 0.94);
+    color: #FFFFFF;
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2;
+    box-shadow: 0 4px 12px rgba(61, 37, 22, 0.22);
+    transition: transform 0.15s ease, background 0.2s ease;
+  }
+  .add-circle-btn:hover {
+    background: var(--muted-rose);
+    transform: scale(1.07);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid rgba(61, 37, 22, 0.12);
+    padding: 18px 0;
+  }
+  .faq-item summary {
+    font-weight: 700;
+    font-size: 1.02rem;
+    color: var(--choco-deep);
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq-item summary::before {
+    content: "▸ ";
+    color: var(--choco-deep);
+    margin-right: 6px;
+  }
+  .faq-item[open] summary::before { content: "▾ "; }
+  .faq-answer {
+    color: var(--text-muted);
+    margin: 12px 0 4px;
+    font-size: 0.94rem;
+    line-height: 1.65;
+  }
+
+  /* Product Detail Modal */
+  .krumby-modal-content {
+    border: none;
+    border-radius: 30px;
+    background: #FFFFFF;
+    padding: 28px 28px 30px;
+    position: relative;
+    box-shadow: 0 24px 60px rgba(37, 19, 10, 0.22);
+  }
+  .krumby-modal-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
     width: 38px;
     height: 38px;
-    padding: 0;
     border-radius: 50%;
-    background: var(--dusty-pink);
-    color: #fff;
-    font-size: 1.35rem;
-    font-weight: 400;
-    line-height: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 12px rgba(67, 45, 30, 0.18);
     border: none;
+    background: #F6EAEB !important;
+    color: var(--choco-deep) !important;
+    font-size: 1.05rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    transition: transform 0.15s, background 0.2s;
+    padding: 0 !important;
   }
-  .quick-plus-btn:hover:not(:disabled) {
-    background: var(--choco-dark);
-    transform: scale(1.08);
-  }
-  .quick-plus-btn:disabled {
-    background: #D6CCC2;
-    color: #7A6354;
-    cursor: not-allowed;
-  }
-
-  /* แถบแจ้งเตือนด้านล่างจอ (Toast) */
-  .cart-toast {
-    position: fixed;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%) translateY(120px);
-    background: rgba(45, 26, 16, 0.94);
-    backdrop-filter: blur(8px);
-    color: var(--cream-bg);
-    padding: 12px 20px;
-    border-radius: 999px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 0.9rem;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    z-index: 1200;
-    opacity: 0;
-    pointer-events: none;
-    transition: transform 0.3s ease, opacity 0.3s ease;
-    max-width: 92vw;
-  }
-  .cart-toast.show {
-    transform: translateX(-50%) translateY(0);
-    opacity: 1;
-    pointer-events: auto;
-  }
-  .cart-toast a {
-    color: var(--dusty-pink);
-    font-weight: 700;
-    text-decoration: underline;
-    white-space: nowrap;
-  }
-
-  /* หน้าต่าง Popup รายละเอียดสินค้า (Modal) */
-  .product-modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(36, 19, 11, 0.45);
-    backdrop-filter: blur(5px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 1100;
-  }
-  .product-modal-backdrop.open {
-    display: flex;
-  }
-  .product-modal-box {
-    background: #fff;
-    border-radius: 26px;
-    max-width: 460px;
-    width: 100%;
-    padding: 26px 24px 24px;
-    position: relative;
-    box-shadow: 0 20px 50px rgba(36, 19, 11, 0.28);
-    max-height: 90vh;
-    overflow-y: auto;
-    animation: modalPop 0.2s ease-out;
-  }
-  @keyframes modalPop {
-    from { transform: scale(0.95); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
-  }
-  .modal-close-btn {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    border-radius: 50%;
-    background: var(--soft-blush);
-    color: var(--choco-deep);
-    font-size: 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .krumby-modal-img-box {
+    width: 260px;
+    height: 270px;
+    margin: 6px auto 24px;
+    border-radius: 22px;
+    overflow: hidden;
+    background: #F5ECE2;
+    box-shadow: 0 14px 32px rgba(61, 37, 22, 0.14);
   }
   .qty-stepper {
     display: inline-flex;
     align-items: center;
-    gap: 14px;
-    background: var(--cream-bg);
-    border: 1px solid var(--border-soft);
+    gap: 18px;
+    background: #FAF5EE;
+    border: 1px solid #E5D7C8;
     border-radius: 999px;
-    padding: 4px 10px;
+    padding: 6px 16px;
   }
-  .qty-stepper button {
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--choco-deep);
-    font-size: 1.1rem;
+  .qty-step-btn {
+    background: transparent !important;
+    color: var(--choco-deep) !important;
+    border: none !important;
+    padding: 0 4px !important;
+    font-size: 1.15rem !important;
+    font-weight: 700 !important;
+    line-height: 1;
+    cursor: pointer;
   }
-  .qty-stepper button:hover {
-    background: var(--soft-blush);
+  .modal-action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .btn-modal-outline {
+    background: #FFFFFF !important;
+    color: var(--choco-deep) !important;
+    border: 1.5px solid #E5D7C8 !important;
+    padding: 13px 18px !important;
+    font-size: 0.96rem !important;
+  }
+  .btn-modal-buy {
+    background: var(--choco-bar) !important;
+    color: #FFFFFF !important;
+    padding: 13px 18px !important;
+    font-size: 0.96rem !important;
+  }
+
+  #cartToast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 1080;
+    background: var(--choco-bar);
+    color: var(--cream-bg);
+    padding: 12px 20px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 10px 28px rgba(37, 19, 10, 0.25);
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  #cartToast.show {
+    opacity: 1;
+    transform: translateY(0);
   }
 </style>
 
-<!-- Hero Section -->
-<% if (!searchQuery && currentCat === 'ทั้งหมด') { %>
-  <section class="hero-banner" style="display: block; width: 100%; box-sizing: border-box; background: var(--choco-deep); color: var(--cream-bg); text-align: center; padding: 72px 24px; border-radius: 24px; margin: 0 0 48px 0; box-shadow: 0 12px 32px rgba(36, 19, 11, 0.14);">
-    <p style="letter-spacing: 3px; font-size: 0.82rem; opacity: 0.8; margin: 0;">KRUMBY · HANDCRAFTED BROWNIES · EST. 2026</p>
-    <h1 style="font-size: clamp(2.1rem, 4.5vw, 3.2rem); margin: 16px 0; font-family: Georgia, serif; line-height: 1.18; color: var(--cream-bg);">
-      Baked with love,<br><em style="color: var(--dusty-pink);">crafted to melt your heart.</em>
-    </h1>
-    <p style="opacity: 0.9; margin: 0 auto 30px; max-width: 540px; font-size: 1rem;">
-      อบสดใหม่ทุกวันเพื่อช่วงเวลาแสนพิเศษของคุณ
-    </p>
-    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;">
-      <a href="#collection" class="btn" style="background: var(--cream-bg); color: var(--choco-deep);">เลือกชมเมนู →</a>
-      <a href="#story" class="btn" style="background: transparent; color: var(--cream-bg); border: 1px solid var(--cream-bg);">รู้จัก Krumby</a>
-    </div>
-  </section>
+<!-- จุดสลับหน้าด้านขวา -->
+<div class="slide-dots" aria-label="สลับหน้าต่าง">
+  <button type="button" class="slide-dot active" data-slide="0" title="หน้าแรก"></button>
+  <button type="button" class="slide-dot" data-slide="1" title="เรื่องราวของเรา"></button>
+  <button type="button" class="slide-dot" data-slide="2" title="เมนูขนม"></button>
+</div>
 
-  <!-- Brand Story -->
-  <section id="story" style="background: var(--soft-blush); padding: 48px 5%; border-radius: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 36px; margin-bottom: 56px;">
-    <div style="flex: 1; min-width: 260px; text-align: center;">
-      <img src="https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500" alt="Brownie" style="width: 100%; max-width: 340px; height: 260px; object-fit: cover; border-radius: 20px; box-shadow: 0 8px 24px rgba(67, 45, 30, 0.12);">
-    </div>
-    <div style="flex: 1; min-width: 260px;">
-      <h2 style="font-size: 2rem; margin: 0 0 14px; color: var(--choco-deep);">“ความสุขเล็กๆ ในทุกคำที่อบสดใหม่”</h2>
-      <p style="line-height: 1.8; color: var(--choco-dark); margin: 0;">
-        Krumby เกิดจากความหลงใหลในกลิ่นหอมของช็อกโกแลตแท้และเนยสดเมื่อออกจากเตา 
-        เราตั้งใจรังสรรค์บราวนี่และเบเกอรี่โฮมเมดทีละถาดอย่างพิถีพิถัน เพื่อให้ทุกกล่องที่ส่งถึงมือคุณเต็มไปด้วยรสชาติที่อบอุ่นและน่าจดจำ
-      </p>
-    </div>
-  </section>
-<% } %>
+<div class="presentation-viewport">
+  <!-- ================= SLIDE 0: HERO เต็มหน้าจอ ================= -->
+  <section id="slide-hero" class="slide-section hero-fullscreen is-active">
+    <div class="d-flex flex-column align-items-center justify-content-center text-center position-relative overflow-hidden h-100 w-100"
+         style="padding: 96px 24px 80px; background: radial-gradient(circle at 50% 35%, #3B1F11 0%, #200F07 65%, #160904 100%); color: #FFFFFF;">
+      <div style="position: absolute; inset: 0; background-image: url('https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=1600&q=80'); background-size: cover; background-position: center bottom; opacity: 0.22; pointer-events: none;"></div>
 
-<!-- เมนูทั้งหมด + ช่องค้นหา + หมวดหมู่ -->
-<section id="collection" style="display: block; width: 100%;">
-  <p style="text-align: center; letter-spacing: 2px; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px;">SIGNATURE MENU</p>
-  <h2 style="text-align: center; font-size: 2.1rem; margin: 0 0 24px; color: var(--choco-deep);">คอลเลกชันของเรา</h2>
+      <div class="position-relative" style="z-index: 2; max-width: 820px;">
+        <p class="mb-3 slide-anim" data-i18n="hero_badge" style="letter-spacing: 3px; font-size: 0.8rem; color: rgba(250, 245, 238, 0.78);">
+          KRUMBY · บราวนี่โฮมเมด · EST. 2026
+        </p>
+        <h1 class="hero-title slide-anim delay-1">
+          Baked with love,<br>
+          <span class="hero-title-pink">crafted to melt your heart.</span>
+        </h1>
+        <p class="mb-4 slide-anim delay-2" data-i18n="hero_sub" style="color: rgba(250, 245, 238, 0.9); font-size: 1.05rem;">
+          บราวนี่และคุกกี้อบใหม่ทุกวัน ส่งตรงจากเตาถึงมือคุณ
+        </p>
+        <div class="d-flex justify-content-center flex-wrap gap-3 slide-anim delay-3">
+          <button type="button" class="btn btn-hero-white go-slide-btn" data-target="2" data-i18n="hero_cta_menu">สั่งเลย →</button>
+          <button type="button" class="btn btn-hero-outline go-slide-btn" data-target="1" data-i18n="hero_cta_story">เรื่องราวของเรา</button>
+        </div>
+      </div>
 
-  <form method="get" action="/" class="search" style="max-width: 560px; margin: 0 auto 22px;">
-    <% if (currentCat !== 'ทั้งหมด') { %>
-      <input type="hidden" name="category" value="<%= currentCat %>">
-    <% } %>
-    <div style="position: relative; flex: 1; display: flex; align-items: center;">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 16px; pointer-events: none;" aria-hidden="true">
-        <circle cx="11" cy="11" r="8"></circle>
-        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-      </svg>
-      <input name="q" value="<%= searchQuery %>" placeholder="ค้นหาชื่อบราวนี่หรือขนม..." style="padding-left: 42px; margin: 0;">
-    </div>
-    <button type="submit">ค้นหา</button>
-    <% if (searchQuery) { %>
-      <a href="/<%= currentCat !== 'ทั้งหมด' ? '?category=' + encodeURIComponent(currentCat) : '' %>" class="btn" style="background: var(--border-soft); color: var(--choco-dark);">ล้าง</a>
-    <% } %>
-  </form>
-
-  <!-- แถบเลือกหมวดหมู่ -->
-  <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 34px;">
-    <% ['ทั้งหมด', 'บราวนี่', 'เซ็ต', 'คุกกี้', 'เครื่องดื่ม'].forEach(cat => { %>
-      <% const catUrl = '/?category=' + encodeURIComponent(cat) + (searchQuery ? '&q=' + encodeURIComponent(searchQuery) : '') + '#collection'; %>
-      <% if (currentCat === cat) { %>
-        <a href="<%= catUrl %>" class="btn"><%= cat %></a>
-      <% } else { %>
-        <a href="<%= catUrl %>" class="btn" style="background: transparent; color: var(--choco-dark); border: 1px solid var(--border-soft);"><%= cat %></a>
-      <% } %>
-    <% }) %>
-  </div>
-
-  <% if (!products.length) { %>
-    <div class="card" style="text-align: center; padding: 40px;">
-      <p style="color: var(--text-muted); margin: 0 0 16px;">ไม่พบเมนูที่ค้นหา</p>
-      <div>
-        <a href="/" class="btn">ดูเมนูทั้งหมด</a>
+      <div class="scroll-cue go-slide-btn" data-target="1">
+        <span>SCROLL</span>
+        <span>↓</span>
       </div>
     </div>
-  <% } else { %>
-    <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 22px;">
-      <% products.forEach(p => { %>
-        <% const imgSrc = p.imageUrl || 'https://images.unsplash.com/photo-1564355808539-22fda35bed7e?w=400'; %>
-        <article class="product-card"
-          data-id="<%= p.id %>"
-          data-name="<%= p.name %>"
-          data-price="<%= p.price %>"
-          data-stock="<%= p.stock %>"
-          data-category="<%= p.category %>"
-          data-description="<%= p.description || 'บราวนี่และเบเกอรี่โฮมเมด อบสดใหม่ทุกวันจาก Krumby' %>"
-          data-image="<%= imgSrc %>">
+  </section>
 
-          <!-- กรอบรูป + ป้ายหมวดหมู่ + ปุ่ม + มุมขวาล่าง -->
-          <div class="product-thumb-wrap" onclick="openProductModal(this.closest('.product-card'))">
-            <img src="<%= imgSrc %>" alt="<%= p.name %>">
-            <span class="cat-pill"><%= p.category %></span>
+  <!-- ================= SLIDE 1: ABOUT เต็มหน้าจอ + รูปไล่เฉดด้านซ้าย ================= -->
+  <section id="slide-about" class="slide-section about-fullscreen is-below">
+    <div class="about-bg-fade slide-anim-left"></div>
 
-            <% if (p.stock === 0) { %>
-              <button type="button" class="quick-plus-btn" disabled title="สินค้าหมด" onclick="event.stopPropagation();">×</button>
-            <% } else { %>
-              <button type="button" class="quick-plus-btn" title="เพิ่มลงตะกร้า" aria-label="เพิ่ม <%= p.name %> ลงตะกร้า" onclick="event.stopPropagation(); quickAddToCart('<%= p.id %>', 1);">+</button>
-            <% } %>
+    <div class="container position-relative" style="max-width: 1120px; z-index: 2;">
+      <div class="row justify-content-end">
+        <div class="col-12 col-lg-6 ps-lg-5">
+          <p class="mb-2 fw-semibold slide-anim" data-i18n="about_tag" style="letter-spacing: 2px; font-size: 0.78rem; color: var(--muted-rose);">
+            OUR CRAFT · ความพิถีพิถัน
+          </p>
+          <h2 class="fw-bold mb-4 slide-anim delay-1" data-i18n="about_title" style="color: var(--choco-deep); font-size: clamp(2rem, 3.4vw, 2.8rem); line-height: 1.3;">
+            “ความสุขเล็กๆ ในทุกคำที่อบสดใหม่”
+          </h2>
+          <p class="mb-4 slide-anim delay-2" data-i18n="about_desc" style="color: var(--text-muted); font-size: 1.04rem; line-height: 1.85;">
+            ที่ Krumby เราคัดสรรดาร์กช็อกโกแลตแท้ เนยสดคุณภาพดี และวัตถุดิบธรรมชาติ อบสดใหม่ตามออเดอร์ทุกวัน เพื่อให้บราวนี่และคุกกี้ทุกกล่องหอมกรุ่น หนึบละมุน และหวานกำลังดี
+          </p>
+          <div class="slide-anim delay-3">
+            <button type="button" class="btn px-4 py-2 go-slide-btn" data-target="2" data-i18n="about_btn">เลือกชมเมนูขนม →</button>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-          <!-- ชื่อสินค้าและราคา -->
-          <div style="padding-top: 14px; cursor: pointer;" onclick="openProductModal(this.closest('.product-card'))">
-            <h2 style="font-size: 1.05rem; margin: 0 0 4px; color: var(--choco-deep); font-family: Georgia, serif;">
-              <%= p.name %>
-            </h2>
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <strong style="color: #9E4747; font-size: 0.98rem;">
-                <%= p.price.toLocaleString('th-TH') %> THB
-              </strong>
-              <% if (p.stock === 0) { %>
-                <span style="font-size: 0.78rem; color: #922B21; font-weight: 700;">สินค้าหมด</span>
-              <% } else { %>
-                <span style="font-size: 0.78rem; color: var(--text-muted);">เหลือ <%= p.stock %> ชิ้น</span>
-              <% } %>
+  <!-- ================= SLIDE 2: เมนูขนม + FAQ + Footer ================= -->
+  <section id="slide-menu" class="slide-section is-below">
+    <div id="menu-slide-inner" class="d-flex flex-column min-vh-100">
+      <div class="container flex-grow-1" style="max-width: 1120px; padding: 112px 24px 64px;">
+        <%
+          const categories = [
+            { key: 'ทั้งหมด', i18n: 'cat_all' },
+            { key: 'บราวนี่', i18n: 'cat_brownie' },
+            { key: 'เซ็ต', i18n: 'cat_set' },
+            { key: 'คุกกี้', i18n: 'cat_cookie' },
+            { key: 'เครื่องดื่ม', i18n: 'cat_drink' }
+          ];
+          const currentCat = typeof activeCategory !== 'undefined' ? activeCategory : 'ทั้งหมด';
+        %>
+        <div class="d-flex justify-content-center flex-wrap gap-2 mb-4 slide-anim">
+          <% categories.forEach(cat => { %>
+            <a href="/?category=<%= encodeURIComponent(cat.key) %>#menu"
+               data-i18n="<%= cat.i18n %>"
+               class="cat-pill <%= currentCat === cat.key ? 'active' : '' %>">
+              <%= cat.key %>
+            </a>
+          <% }) %>
+        </div>
+
+        <% if (!products || !products.length) { %>
+          <div class="card p-5 text-center slide-anim delay-1">
+            <p class="mb-3" style="color: var(--text-muted);">ไม่พบเมนูขนมในหมวดหมู่นี้</p>
+            <div>
+              <a href="/#menu" class="btn">ดูเมนูทั้งหมด</a>
             </div>
           </div>
-        </article>
-      <% }) %>
-    </div>
-  <% } %>
-</section>
+        <% } else { %>
+          <div class="row g-4 slide-anim delay-1">
+            <% products.forEach(product => { %>
+              <% const pid = String(product._id || product.id || ''); %>
+              <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100 p-3 d-flex flex-column product-card-clickable"
+                     data-id="<%= pid %>"
+                     data-name="<%= product.name %>"
+                     data-category="<%= product.category || 'บราวนี่' %>"
+                     data-price="<%= product.price %>"
+                     data-stock="<%= product.stock %>"
+                     data-description="<%= product.description || 'บราวนี่โฮมเมดเนื้อหนึบ เข้มข้น หอมเนยสดแท้ อบสดใหม่ตามออเดอร์ทุกวัน' %>"
+                     data-image="<%= product.imageUrl || '' %>">
 
-<!-- แถบแจ้งเตือนด้านล่างจอ (Toast) -->
-<div id="cartToast" class="cart-toast" role="status" aria-live="polite">
-  <span style="background: rgba(255,255,255,0.18); width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem;">✓</span>
-  <span id="cartToastText">เพิ่มลงตะกร้าแล้ว</span>
-  <a href="/cart">ดูตะกร้า</a>
+                  <div class="product-img-wrap mb-3">
+                    <% if (product.imageUrl) { %>
+                      <img src="<%= product.imageUrl %>" alt="<%= product.name %>" class="w-100 h-100" style="object-fit: cover;">
+                    <% } else { %>
+                      <div class="w-100 h-100 d-flex align-items-center justify-content-center fs-1">🍫</div>
+                    <% } %>
+
+                    <span class="product-cat-badge"><%= product.category || 'บราวนี่' %></span>
+
+                    <% if (product.stock > 0) { %>
+                      <button type="button"
+                              class="add-circle-btn quick-add-btn"
+                              data-id="<%= pid %>"
+                              data-name="<%= product.name %>"
+                              aria-label="เพิ่มลงตะกร้า"
+                              title="เพิ่มลงตะกร้า">+</button>
+                    <% } %>
+                  </div>
+
+                  <div class="px-1 flex-grow-1 d-flex flex-column justify-content-between">
+                    <h3 class="mb-2" style="font-family: var(--font-serif); font-size: 1.08rem; font-weight: 700; color: var(--choco-deep);">
+                      <%= product.name %>
+                    </h3>
+
+                    <div class="d-flex justify-content-between align-items-center pt-1">
+                      <strong style="color: #9E4747; font-size: 0.96rem;">
+                        <%= Number(product.price).toLocaleString('th-TH') %> THB
+                      </strong>
+                      <small style="color: var(--text-muted); font-size: 0.82rem;">
+                        <%= product.stock > 0 ? `เหลือ ${product.stock} ชิ้น` : 'สินค้าหมด' %>
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+
+        <!-- ส่วนคำถามที่พบบ่อย (FAQ) -->
+        <section id="faq" class="mx-auto pt-5 mt-4" style="max-width: 820px;">
+          <p class="mb-1" style="letter-spacing: 2px; font-size: 0.82rem; color: var(--text-muted);">FAQ</p>
+          <h2 class="fw-bold mb-4" data-i18n="faq_title" style="font-size: 2rem; color: var(--choco-deep);">คำถามที่พบบ่อย</h2>
+
+          <details class="faq-item" open>
+            <summary data-i18n="faq_q1">01 · มีบริการจัดส่งแบบไหนบ้าง?</summary>
+            <p class="faq-answer" data-i18n="faq_a1">
+              ส่งด่วนด้วยไรเดอร์ในกรุงเทพฯ และปริมณฑล หรือส่งพัสดุทั่วประเทศ เลือกได้ตอนสั่งซื้อ
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary data-i18n="faq_q2">02 · เก็บรักษาขนมได้นานกี่วัน?</summary>
+            <p class="faq-answer" data-i18n="faq_a2">
+              บราวนี่และคุกกี้สามารถเก็บที่อุณหภูมิห้องได้ 5–7 วัน หรือแช่ตู้เย็นเก็บได้นาน 14 วัน แนะนำให้อุ่นไมโครเวฟ 10–15 วินาทีก่อนทานเพื่อความหอมนุ่ม
+            </p>
+          </details>
+        </section>
+      </div>
+    </div>
+  </section>
 </div>
 
-<!-- หน้าต่าง Popup รายละเอียดสินค้า (Modal) -->
-<div id="productModal" class="product-modal-backdrop" onclick="if (event.target === this) closeProductModal();">
-  <div class="product-modal-box">
-    <button type="button" class="modal-close-btn" onclick="closeProductModal()" aria-label="ปิดหน้าต่าง">✕</button>
+<!-- ป๊อปอัปแสดงรายละเอียดสินค้า -->
+<div class="modal fade" id="productDetailModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 480px;">
+    <div class="modal-content krumby-modal-content">
+      <button type="button" class="krumby-modal-close" data-bs-dismiss="modal" aria-label="ปิด">✕</button>
 
-    <div style="text-align: center; margin-bottom: 18px;">
-      <img id="modalImg" src="" alt="" style="width: 240px; height: 240px; object-fit: cover; border-radius: 20px; box-shadow: 0 8px 24px rgba(67, 45, 30, 0.12); background: var(--soft-blush);">
-    </div>
-
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px;">
-      <div>
-        <span id="modalCat" style="display: inline-block; font-size: 0.75rem; background: var(--soft-blush); color: var(--choco-deep); padding: 2px 10px; border-radius: 999px; font-weight: 700; margin-bottom: 4px;"></span>
-        <h2 id="modalName" style="margin: 0; font-size: 1.35rem; color: var(--choco-deep); font-family: Georgia, serif;"></h2>
+      <div class="krumby-modal-img-box">
+        <img id="modalProductImg" src="" alt="" class="w-100 h-100" style="object-fit: cover; display: none;">
+        <div id="modalProductEmoji" class="w-100 h-100 d-flex align-items-center justify-content-center fs-1" style="display: none;">🍫</div>
       </div>
-      <strong id="modalPrice" style="font-size: 1.2rem; color: var(--choco-deep); white-space: nowrap; margin-top: 22px;"></strong>
-    </div>
 
-    <p id="modalDesc" style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.65; margin: 0 0 18px;"></p>
-
-    <hr style="border: none; border-top: 1px solid var(--border-soft); margin: 14px 0;">
-
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-      <div>
-        <span style="font-weight: 700; font-size: 0.95rem; color: var(--choco-deep);">จำนวน</span>
-        <small id="modalStock" style="display: block; font-size: 0.8rem; color: var(--text-muted);"></small>
+      <div class="mb-2">
+        <span id="modalProductCat" class="badge rounded-pill px-3 py-1" style="background: #F6EAEB; color: var(--choco-deep); font-size: 0.8rem; font-weight: 600;"></span>
       </div>
-      <div class="qty-stepper">
-        <button type="button" onclick="changeModalQty(-1)" aria-label="ลดจำนวน">−</button>
-        <strong id="modalQtyValue" style="min-width: 22px; text-align: center; font-size: 1rem;">1</strong>
-        <button type="button" onclick="changeModalQty(1)" aria-label="เพิ่มจำนวน">+</button>
-      </div>
-    </div>
 
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-      <button type="button" id="modalAddBtn" onclick="submitModalCart(false)" style="background: #fff; color: var(--choco-deep); border: 1px solid var(--border-soft); padding: 12px;">
-        ใส่ตะกร้า
-      </button>
-      <button type="button" id="modalBuyNowBtn" onclick="submitModalCart(true)" style="padding: 12px;">
-        ซื้อเลย
-      </button>
+      <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+        <h3 id="modalProductName" class="m-0 fw-bold" style="font-family: var(--font-serif); color: #2B180E; font-size: 1.65rem; line-height: 1.25;"></h3>
+        <span id="modalProductPrice" class="fw-bold flex-shrink-0" style="color: #2B180E; font-size: 1.32rem; white-space: nowrap;"></span>
+      </div>
+
+      <p id="modalProductDesc" class="mb-0" style="color: var(--text-muted); font-size: 0.94rem; line-height: 1.65;"></p>
+
+      <hr class="my-3" style="border-color: #E8DDD2; opacity: 1;">
+
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="fw-bold" data-i18n="modal_qty" style="color: #2B180E; font-size: 0.98rem;">จำนวน</div>
+          <div id="modalProductStock" class="small" style="color: var(--text-muted);"></div>
+        </div>
+
+        <div class="qty-stepper">
+          <button type="button" id="qtyMinusBtn" class="qty-step-btn" aria-label="ลดจำนวน">−</button>
+          <span id="modalQtyValue" class="fw-bold" style="color: #2B180E; min-width: 18px; text-align: center;">1</span>
+          <button type="button" id="qtyPlusBtn" class="qty-step-btn" aria-label="เพิ่มจำนวน">+</button>
+        </div>
+      </div>
+
+      <div class="modal-action-grid">
+        <button type="button" id="modalAddBtn" class="btn btn-modal-outline" data-i18n="modal_add">ใส่ตะกร้า</button>
+        <button type="button" id="modalBuyNowBtn" class="btn btn-modal-buy" data-i18n="modal_buy">ซื้อเลย</button>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- FAQ -->
-<section style="max-width: 900px; margin: 70px auto 20px;">
-  <p style="letter-spacing: 2px; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px;">FAQ</p>
-  <h2 style="font-size: 2rem; margin: 0 0 24px; color: var(--choco-deep);">คำถามที่พบบ่อย</h2>
-  <details style="border-bottom: 1px solid var(--border-soft); padding: 16px 0;" open>
-    <summary style="font-weight: bold; cursor: pointer;">01 · มีบริการจัดส่งแบบไหนบ้าง?</summary>
-    <p style="color: var(--text-muted); margin-top: 10px;">ส่งด่วนด้วยไรเดอร์ในกรุงเทพฯ และปริมณฑล หรือส่งพัสดุทั่วประเทศ เลือกได้ตอนสั่งซื้อ</p>
-  </details>
-  <details style="border-bottom: 1px solid var(--border-soft); padding: 16px 0;">
-    <summary style="font-weight: bold; cursor: pointer;">02 · เก็บรักษาขนมได้นานกี่วัน?</summary>
-    <p style="color: var(--text-muted); margin-top: 10px;">บราวนี่กรอบเก็บได้นาน 30 วันในอุณหภูมิห้อง และซอฟต์คุกกี้เก็บในตู้เย็นได้นาน 14 วัน</p>
-  </details>
-</section>
+<!-- แถบแจ้งเตือนเพิ่มลงตะกร้า -->
+<div id="cartToast">✓ เพิ่มสินค้าลงตะกร้าแล้ว</div>
 
 <script>
-  let toastTimer = null;
-  let currentModalProduct = null;
-  let currentModalQty = 1;
+  (function () {
+    /* ================= 1. FULLSCREEN PRESENTATION SLIDE CONTROLLER ================= */
+    const slides = [
+      document.getElementById('slide-hero'),
+      document.getElementById('slide-about'),
+      document.getElementById('slide-menu'),
+    ];
+    const dots = document.querySelectorAll('.slide-dot');
+    const menuSlide = document.getElementById('slide-menu');
+    const navbar = document.querySelector('header.krumby-navbar');
 
-  function showCartToast(message) {
-    const toast = document.getElementById('cartToast');
-    const text = document.getElementById('cartToastText');
-    text.textContent = message;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toast.classList.remove('show');
-    }, 3200);
-  }
+    let currentSlide = 0;
+    let isAnimating = false;
 
-  async function quickAddToCart(productId, qty = 1, redirectToCart = false) {
-    try {
-      const res = await fetch('/cart/add/' + encodeURIComponent(productId), {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          'Accept': 'application/json'
-        },
-        body: 'qty=' + encodeURIComponent(qty)
+    function goToSlide(index) {
+      if (index < 0 || index >= slides.length || index === currentSlide || isAnimating) return;
+      isAnimating = true;
+      currentSlide = index;
+
+      slides.forEach((slide, i) => {
+        slide.classList.remove('is-active', 'is-above', 'is-below');
+        if (i === currentSlide) {
+          slide.classList.add('is-active');
+        } else if (i < currentSlide) {
+          slide.classList.add('is-above');
+        } else {
+          slide.classList.add('is-below');
+        }
       });
 
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        alert(data.message || 'ไม่สามารถเพิ่มสินค้าได้');
+      dots.forEach((dot, i) => dot.classList.toggle('active', i === currentSlide));
+      document.body.classList.toggle('on-hero-slide', currentSlide === 0);
+
+      if (navbar) {
+        navbar.classList.toggle('is-scrolled', currentSlide > 0);
+      }
+
+      setTimeout(() => {
+        isAnimating = false;
+      }, 820);
+    }
+
+    // ย้าย Footer เข้าไปไว้ท้ายสไลด์เมนู และเช็ก Hash URL (เช่น /?category=...#menu)
+    document.addEventListener('DOMContentLoaded', () => {
+      document.body.classList.add('has-hero', 'on-hero-slide');
+      const footerEl = document.querySelector('footer');
+      const menuInner = document.getElementById('menu-slide-inner');
+      if (footerEl && menuInner) {
+        menuInner.appendChild(footerEl);
+      }
+
+      if (window.location.hash === '#menu' || window.location.search.includes('category=')) {
+        goToSlide(2);
+      } else if (window.location.hash === '#about') {
+        goToSlide(1);
+      }
+    });
+
+    // คลิกปุ่มในหน้าเว็บและจุดด้านขวาเพื่อสลับสไลด์
+    document.querySelectorAll('.go-slide-btn').forEach((btn) => {
+      btn.addEventListener('click', () => goToSlide(Number(btn.dataset.target)));
+    });
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => goToSlide(Number(dot.dataset.slide)));
+    });
+
+    // หมุนลูกกลิ้งเมาส์เพื่อสลับหน้า Fullscreen
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        if (document.body.classList.contains('modal-open')) return;
+        if (Math.abs(e.deltaY) < 18) return;
+
+        // ถ้าอยู่สไลด์เมนู (Slide 2) ให้เลื่อนดูขนมด้านในได้ปกติ
+        if (currentSlide === 2) {
+          if (e.deltaY < 0 && menuSlide.scrollTop <= 2) {
+            e.preventDefault();
+            goToSlide(1);
+          }
+          return;
+        }
+
+        e.preventDefault();
+        if (e.deltaY > 0) {
+          goToSlide(currentSlide + 1);
+        } else {
+          goToSlide(currentSlide - 1);
+        }
+      },
+      { passive: false }
+    );
+
+    // รองรับคีย์บอร์ดลูกศรขึ้น-ลง
+    window.addEventListener('keydown', (e) => {
+      if (document.body.classList.contains('modal-open')) return;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+        if (currentSlide < 2) {
+          e.preventDefault();
+          goToSlide(currentSlide + 1);
+        }
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        if (currentSlide === 2 && menuSlide.scrollTop > 2) return;
+        if (currentSlide > 0) {
+          e.preventDefault();
+          goToSlide(currentSlide - 1);
+        }
+      }
+    });
+
+    // รองรับการปัดหน้าจอบนมือถือ (Touch Swipe)
+    let touchStartY = 0;
+    window.addEventListener('touchstart', (e) => {
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    window.addEventListener('touchend', (e) => {
+      if (document.body.classList.contains('modal-open')) return;
+      const diff = touchStartY - e.changedTouches[0].clientY;
+      if (Math.abs(diff) < 50) return;
+
+      if (currentSlide === 2) {
+        if (diff < 0 && menuSlide.scrollTop <= 2) goToSlide(1);
         return;
       }
+      if (diff > 0) goToSlide(currentSlide + 1);
+      else goToSlide(currentSlide - 1);
+    }, { passive: true });
 
-      const badge = document.getElementById('navCartCount');
-      if (badge) badge.textContent = data.cartCount;
+    /* ================= 2. AJAX CART & PRODUCT MODAL ================= */
+    let toastTimer = null;
+    const toastEl = document.getElementById('cartToast');
 
-      if (redirectToCart) {
-        window.location.href = '/cart';
-      } else {
-        showCartToast('เพิ่ม "' + data.productName + '" ลงตะกร้าแล้ว');
+    function showToast(message) {
+      if (!toastEl) return;
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    async function addToCartAjax(productId, productName, qty, triggerBtn, options = {}) {
+      if (!productId) return false;
+      const { isCircleBtn = false, redirectToCart = false } = options;
+      const originalText = triggerBtn.textContent;
+      triggerBtn.disabled = true;
+
+      try {
+        const res = await fetch('/cart/add/' + productId, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ qty: Number(qty || 1) }),
+        });
+
+        const badge = document.getElementById('navCartCount');
+        const contentType = res.headers.get('content-type') || '';
+
+        if (contentType.includes('application/json')) {
+          const data = await res.json();
+          if (badge && typeof data.cartCount !== 'undefined') {
+            badge.textContent = data.cartCount;
+          }
+        } else if (res.ok && badge) {
+          badge.textContent = Number(badge.textContent || 0) + Number(qty || 1);
+        }
+
+        if (redirectToCart) {
+          window.location.href = '/cart';
+          return true;
+        }
+
+        showToast('✓ เพิ่ม "' + productName + '" (' + qty + ' ชิ้น) ลงตะกร้าแล้ว');
+
+        if (isCircleBtn) {
+          triggerBtn.textContent = '✓';
+          triggerBtn.style.background = '#3D2516';
+          setTimeout(() => {
+            triggerBtn.textContent = '+';
+            triggerBtn.style.background = 'rgba(232, 180, 188, 0.94)';
+            triggerBtn.disabled = false;
+          }, 900);
+        } else {
+          triggerBtn.textContent = '✓ เพิ่มแล้ว';
+          setTimeout(() => {
+            triggerBtn.textContent = originalText;
+            triggerBtn.disabled = false;
+          }, 1000);
+        }
+        return true;
+      } catch (err) {
+        triggerBtn.disabled = false;
+        showToast('ไม่สามารถเพิ่มสินค้าได้ กรุณาลองใหม่อีกครั้ง');
+        return false;
       }
-    } catch (err) {
-      alert('เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่');
     }
-  }
 
-  function openProductModal(cardEl) {
-    const stock = Number(cardEl.dataset.stock || 0);
-    currentModalProduct = {
-      id: cardEl.dataset.id,
-      name: cardEl.dataset.name,
-      price: Number(cardEl.dataset.price || 0),
-      stock,
-      category: cardEl.dataset.category,
-      description: cardEl.dataset.description,
-      image: cardEl.dataset.image
-    };
-    currentModalQty = stock > 0 ? 1 : 0;
+    document.querySelectorAll('.quick-add-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        addToCartAjax(btn.dataset.id, btn.dataset.name, 1, btn, { isCircleBtn: true });
+      });
+    });
 
-    document.getElementById('modalImg').src = currentModalProduct.image;
-    document.getElementById('modalImg').alt = currentModalProduct.name;
-    document.getElementById('modalCat').textContent = currentModalProduct.category;
-    document.getElementById('modalName').textContent = currentModalProduct.name;
-    document.getElementById('modalPrice').textContent = currentModalProduct.price.toLocaleString('th-TH') + ' THB';
-    document.getElementById('modalDesc').textContent = currentModalProduct.description;
-    document.getElementById('modalStock').textContent = stock > 0 ? 'มีสินค้าพร้อมส่ง ' + stock + ' ชิ้น' : 'สินค้าหมดชั่วคราว';
-    document.getElementById('modalQtyValue').textContent = currentModalQty;
+    const modalEl = document.getElementById('productDetailModal');
+    const modalImg = document.getElementById('modalProductImg');
+    const modalEmoji = document.getElementById('modalProductEmoji');
+    const modalCat = document.getElementById('modalProductCat');
+    const modalName = document.getElementById('modalProductName');
+    const modalPrice = document.getElementById('modalProductPrice');
+    const modalDesc = document.getElementById('modalProductDesc');
+    const modalStock = document.getElementById('modalProductStock');
+    const modalQtyValue = document.getElementById('modalQtyValue');
+    const qtyMinusBtn = document.getElementById('qtyMinusBtn');
+    const qtyPlusBtn = document.getElementById('qtyPlusBtn');
+    const modalAddBtn = document.getElementById('modalAddBtn');
+    const modalBuyNowBtn = document.getElementById('modalBuyNowBtn');
 
-    const addBtn = document.getElementById('modalAddBtn');
-    const buyBtn = document.getElementById('modalBuyNowBtn');
-    addBtn.disabled = stock === 0;
-    buyBtn.disabled = stock === 0;
+    let activeProduct = null;
+    let selectedQty = 1;
 
-    document.getElementById('productModal').classList.add('open');
-  }
-
-  function closeProductModal() {
-    document.getElementById('productModal').classList.remove('open');
-  }
-
-  function changeModalQty(delta) {
-    if (!currentModalProduct || currentModalProduct.stock === 0) return;
-    const next = currentModalQty + delta;
-    if (next >= 1 && next <= currentModalProduct.stock) {
-      currentModalQty = next;
-      document.getElementById('modalQtyValue').textContent = currentModalQty;
+    function updateQtyUI() {
+      modalQtyValue.textContent = selectedQty;
     }
-  }
 
-  async function submitModalCart(goToCart) {
-    if (!currentModalProduct || currentModalQty < 1) return;
-    const id = currentModalProduct.id;
-    const qty = currentModalQty;
-    closeProductModal();
-    await quickAddToCart(id, qty, goToCart);
-  }
+    qtyMinusBtn.addEventListener('click', () => {
+      if (selectedQty > 1) {
+        selectedQty -= 1;
+        updateQtyUI();
+      }
+    });
 
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeProductModal();
-  });
+    qtyPlusBtn.addEventListener('click', () => {
+      if (activeProduct && selectedQty < activeProduct.stock) {
+        selectedQty += 1;
+        updateQtyUI();
+      }
+    });
+
+    document.querySelectorAll('.product-card-clickable').forEach((card) => {
+      card.addEventListener('click', () => {
+        const stock = Number(card.dataset.stock || 0);
+        activeProduct = {
+          id: card.dataset.id,
+          name: card.dataset.name,
+          stock,
+        };
+        selectedQty = 1;
+        updateQtyUI();
+
+        if (card.dataset.image) {
+          modalImg.src = card.dataset.image;
+          modalImg.alt = card.dataset.name;
+          modalImg.style.display = 'block';
+          modalEmoji.style.display = 'none';
+        } else {
+          modalImg.style.display = 'none';
+          modalEmoji.style.display = 'flex';
+        }
+
+        modalCat.textContent = card.dataset.category;
+        modalName.textContent = card.dataset.name;
+        modalPrice.textContent = Number(card.dataset.price || 0).toLocaleString('th-TH') + ' THB';
+        modalDesc.textContent = card.dataset.description;
+        modalStock.textContent = stock > 0 ? `มีสินค้าพร้อมส่ง ${stock} ชิ้น` : 'สินค้าหมดชั่วคราว';
+
+        const disabled = stock <= 0;
+        modalAddBtn.disabled = disabled;
+        modalBuyNowBtn.disabled = disabled;
+
+        const bsModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        bsModal.show();
+      });
+    });
+
+    modalAddBtn.addEventListener('click', () => {
+      if (!activeProduct || activeProduct.stock <= 0) return;
+      addToCartAjax(activeProduct.id, activeProduct.name, selectedQty, modalAddBtn, { redirectToCart: false });
+    });
+
+    modalBuyNowBtn.addEventListener('click', () => {
+      if (!activeProduct || activeProduct.stock <= 0) return;
+      addToCartAjax(activeProduct.id, activeProduct.name, selectedQty, modalBuyNowBtn, { redirectToCart: true });
+    });
+  })();
 </script>
 
 <%- include('../partials/footer') %>

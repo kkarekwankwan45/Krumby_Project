@@ -46,13 +46,11 @@ router.post("/cart/add/:id", async (req, res, next) => {
 
     const addQty = Math.max(
       1,
-      Math.min(parseInt(req.body.qty, 10) || 1, product.stock),
+      Math.min(parseInt(req.body?.qty, 10) || 1, product.stock),
     );
+    const pid = String(product._id);
     const cart = req.session.cart || {};
-    cart[product.id] = Math.min(
-      (cart[product.id] || 0) + addQty,
-      product.stock,
-    );
+    cart[pid] = Math.min((Number(cart[pid]) || 0) + addQty, product.stock);
     req.session.cart = cart;
 
     const totalCartCount = Object.values(cart).reduce(
@@ -60,15 +58,17 @@ router.post("/cart/add/:id", async (req, res, next) => {
       0,
     );
 
-    if (wantsJson) {
-      return res.json({
-        ok: true,
-        productName: product.name,
-        cartCount: totalCartCount,
-      });
-    }
-
-    res.redirect("/cart");
+    req.session.save((err) => {
+      if (err) return next(err);
+      if (wantsJson) {
+        return res.json({
+          ok: true,
+          productName: product.name,
+          cartCount: totalCartCount,
+        });
+      }
+      res.redirect("/cart");
+    });
   } catch (err) {
     next(err);
   }
@@ -80,8 +80,9 @@ async function cartDetails(cart) {
   const syncedCart = {};
   const items = products
     .map((p) => {
-      const qty = Math.min(cart[p.id], p.stock);
-      if (qty > 0) syncedCart[p.id] = qty;
+      const pid = String(p._id);
+      const qty = Math.min(Number(cart[pid] || 0), p.stock);
+      if (qty > 0) syncedCart[pid] = qty;
       return { product: p, quantity: qty };
     })
     .filter((i) => i.quantity > 0);
@@ -150,17 +151,20 @@ router.get("/cart", async (req, res, next) => {
   }
 });
 
-router.post("/cart/remove/:id", (req, res) => {
+router.post("/cart/remove/:id", (req, res, next) => {
   if (req.session.cart) delete req.session.cart[req.params.id];
-  res.redirect("/cart");
+  req.session.save((err) => {
+    if (err) return next(err);
+    res.redirect("/cart");
+  });
 });
 
 router.post("/checkout", async (req, res, next) => {
   try {
-    const customerName = String(req.body.customerName || "").trim();
-    const phone = String(req.body.phone || "").trim();
-    const address = String(req.body.address || "").trim();
-    const postalCode = String(req.body.postalCode || "").trim();
+    const customerName = String(req.body?.customerName || "").trim();
+    const phone = String(req.body?.phone || "").trim();
+    const address = String(req.body?.address || "").trim();
+    const postalCode = String(req.body?.postalCode || "").trim();
 
     const { items, total, syncedCart } = await cartDetails(
       req.session.cart || {},
@@ -189,7 +193,7 @@ router.post("/checkout", async (req, res, next) => {
 
     for (const item of items) {
       const result = await Product.updateOne(
-        { _id: item.product.id, stock: { $gte: item.quantity } },
+        { _id: item.product._id, stock: { $gte: item.quantity } },
         { $inc: { stock: -item.quantity } },
       );
       if (!result.modifiedCount) {
@@ -211,7 +215,7 @@ router.post("/checkout", async (req, res, next) => {
       postalCode,
       total,
       items: items.map((i) => ({
-        product: i.product.id,
+        product: i.product._id,
         name: i.product.name,
         quantity: i.quantity,
         unitPrice: i.product.price,
@@ -235,7 +239,10 @@ router.post("/checkout", async (req, res, next) => {
     req.session.orderIds.unshift(String(order._id));
 
     req.session.cart = {};
-    res.render("shop/success", { order });
+    req.session.save((err) => {
+      if (err) return next(err);
+      res.render("shop/success", { order });
+    });
   } catch (err) {
     next(err);
   }

@@ -4,38 +4,47 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>โปรไฟล์สมาชิก - Krumby</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="/style.css" />
+  <script src="/lang.js" defer></script>
   <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #FAF5EE;
-      color: #3D2516;
+    .profile-top-bar {
+      background-color: var(--choco-bar) !important;
+      padding: 14px 24px !important;
+      position: fixed !important;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1030;
+      display: grid !important;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center !important;
+      box-shadow: 0 2px 12px rgba(37, 19, 10, 0.14);
     }
-    .top-bar {
-      padding: 16px 24px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .close-btn {
-      position: absolute;
-      left: 22px;
+    .profile-close-btn {
       width: 38px;
       height: 38px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.16);
-      color: var(--cream-bg);
+      color: var(--cream-bg) !important;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      text-decoration: none;
-      font-size: 1rem;
+      text-decoration: none !important;
+      font-family: var(--font-thai) !important;
+      font-size: 1rem !important;
+      font-weight: 500 !important;
       transition: background 0.2s;
     }
-    .close-btn:hover { background: rgba(255, 255, 255, 0.28); }
-
+    .profile-close-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+    .profile-main {
+      max-width: 880px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 108px 20px 64px !important;
+    }
     .member-card {
       background: #FFFFFF;
       border: 1px solid #EFE3D6;
@@ -44,16 +53,15 @@
       box-shadow: 0 18px 45px rgba(74, 44, 24, 0.06);
     }
     .member-banner {
-      height: 74px;
+      height: 82px;
       background: linear-gradient(120deg, #F6E6E8 0%, #F4EAE0 55%, #EADBC8 100%);
-      padding: 16px 24px;
+      padding: 18px 24px;
       display: flex;
       justify-content: flex-end;
       align-items: flex-start;
     }
     .logout-pill {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(4px);
+      background: rgba(255, 255, 255, 0.92);
       color: #4A2C18;
       border: 1px solid #E5D5C5;
       border-radius: 999px;
@@ -70,37 +78,16 @@
       background: #FFFFFF;
       border-color: #C7B099;
     }
-
-    .member-body {
-      padding: 0 34px 32px;
-      display: grid;
-      grid-template-columns: 1.6fr 1fr;
-      gap: 28px;
-      align-items: center;
-    }
-    @media (max-width: 760px) {
-      .member-body {
-        grid-template-columns: 1fr;
-        padding: 0 22px 26px;
-      }
-      .points-box {
-        border-left: none !important;
-        border-top: 1px dashed #E8D9CA;
-        padding-left: 0 !important;
-        padding-top: 20px !important;
-      }
-    }
-
     .avatar-wrap {
       position: relative;
-      width: 92px;
-      height: 92px;
-      margin-top: -46px;
+      width: 96px;
+      height: 96px;
+      margin-top: -48px;
       margin-bottom: 14px;
     }
     .avatar-img, .avatar-fallback {
-      width: 92px;
-      height: 92px;
+      width: 96px;
+      height: 96px;
       border-radius: 50%;
       border: 4px solid #FFFFFF;
       box-shadow: 0 6px 18px rgba(74, 44, 24, 0.12);
@@ -109,7 +96,7 @@
     .avatar-fallback {
       background: #4A2C18;
       color: #FFF;
-      font-family: 'Playfair Display', Georgia, serif;
+      font-family: var(--font-serif);
       font-size: 2.3rem;
       font-weight: 700;
       display: flex;
@@ -134,60 +121,30 @@
       cursor: pointer;
       box-shadow: 0 3px 8px rgba(180, 106, 124, 0.35);
     }
-
-    .member-badges {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .badge-tier {
-      background: #F6E6E8;
-      color: #9E5869;
-      font-size: 0.74rem;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      padding: 4px 11px;
-      border-radius: 999px;
-    }
-    .badge-nickname {
-      background: #FAF2EA;
-      color: #6E4F3A;
-      border: 1px solid #EADBC8;
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 3px 11px;
-      border-radius: 999px;
-    }
-    .member-name {
-      margin: 0 0 6px;
-      font-family: 'Playfair Display', Georgia, serif;
+    .member-name-serif {
+      font-family: var(--font-serif);
       font-size: 1.65rem;
       font-weight: 700;
       color: #3D2516;
       line-height: 1.25;
-      letter-spacing: 0.2px;
+      margin: 0 0 6px;
     }
-    .member-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 0.88rem;
-      color: #7D6452;
+    .points-number-serif {
+      font-family: var(--font-serif);
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #3D2516;
+      line-height: 1;
     }
-
-    .points-box {
+    .points-divider {
       border-left: 1px dashed #E8D9CA;
-      padding-left: 30px;
-      padding-top: 16px;
     }
-
-    .profile-tabs {
-      display: flex;
-      gap: 28px;
-      border-bottom: 1px solid #E6D8C8;
-      margin: 30px 0 22px;
+    @media (max-width: 767px) {
+      .points-divider {
+        border-left: none;
+        border-top: 1px dashed #E8D9CA;
+        padding-top: 18px;
+      }
     }
     .profile-tab {
       background: transparent;
@@ -209,7 +166,6 @@
     }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
-
     .order-status-pill {
       padding: 5px 14px;
       border-radius: 999px;
@@ -222,7 +178,6 @@
       background: #FDECEA;
       color: #B71C1C;
     }
-
     .status-steps {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -244,17 +199,28 @@
       background: #B46A7C;
       box-shadow: 0 0 0 3px #F4E2E6;
     }
+    .coupon-active { background: #E2F1E4; color: #2E7D32; }
+    .coupon-expired { background: #FDECEA; color: #B71C1C; }
   </style>
 </head>
-<body>
-  <header class="top-bar">
-    <a href="/" aria-label="กลับหน้าหลัก" class="close-btn">✕</a>
-    <a href="/" style="margin: 0;">krumby</a>
+<body class="m-0 min-vh-100">
+  <!-- แถบด้านบน: ซ้าย = ปุ่มปิด, กลาง = krumby, ขวา = ปุ่มสลับภาษา TH/EN -->
+  <header class="profile-top-bar">
+    <div class="d-flex justify-content-start">
+      <a href="/" aria-label="กลับหน้าหลัก" class="profile-close-btn">✕</a>
+    </div>
+    <a href="/" class="text-center" style="margin: 0;">krumby</a>
+    <div class="d-flex justify-content-end">
+      <div class="lang-switcher">
+        <button type="button" class="lang-btn active" data-lang="th">TH</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
   </header>
 
-  <main style="max-width: 880px; margin: 28px auto; padding: 0 20px 64px;">
+  <main class="profile-main">
     <% if (savedMessage) { %>
-      <div style="background: #E8F5E9; color: #2E7D32; padding: 12px 18px; border-radius: 14px; margin-bottom: 18px; font-size: 0.9rem; font-weight: 600;">
+      <div class="alert alert-success rounded-4 fw-semibold mb-3" role="alert">
         ✓ <%= savedMessage %>
       </div>
     <% } %>
@@ -262,96 +228,100 @@
     <!-- การ์ดโปรไฟล์สมาชิก -->
     <section class="member-card">
       <div class="member-banner">
-        <form method="post" action="/logout" style="margin: 0;">
+        <form method="post" action="/logout" class="m-0">
           <button type="submit" class="logout-pill">
             <span>↪</span> ออกจากระบบ
           </button>
         </form>
       </div>
 
-      <div class="member-body">
-        <!-- ข้อมูลส่วนตัวและชื่อ -->
-        <div>
-          <div class="avatar-wrap">
-            <% if (member.avatarUrl) { %>
-              <img src="<%= member.avatarUrl %>" alt="<%= member.displayName %>" class="avatar-img">
-            <% } else { %>
-              <div class="avatar-fallback">
-                <%= (member.displayName || 'K').charAt(0).toUpperCase() %>
-              </div>
-            <% } %>
-            <button type="button" class="edit-avatar-btn" onclick="toggleEditProfile()" title="แก้ไขชื่อและที่อยู่จัดส่ง">
-              ✎
-            </button>
+      <div class="px-4 px-md-5 pb-4">
+        <div class="row align-items-center g-4">
+          <div class="col-12 col-md-7">
+            <div class="avatar-wrap">
+              <% if (member.avatarUrl) { %>
+                <img src="<%= member.avatarUrl %>" alt="<%= member.displayName %>" class="avatar-img">
+              <% } else { %>
+                <div class="avatar-fallback">
+                  <%= (member.displayName || 'K').charAt(0).toUpperCase() %>
+                </div>
+              <% } %>
+              <button type="button" class="edit-avatar-btn" onclick="toggleEditProfile()" title="แก้ไขข้อมูล">
+                ✎
+              </button>
+            </div>
+
+            <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+              <span class="badge rounded-pill px-3 py-1" style="background: #F6E6E8; color: #9E5869; font-size: 0.74rem; letter-spacing: 0.8px;">
+                KRUMBY MEMBER
+              </span>
+              <% if (member.nickname) { %>
+                <span class="badge rounded-pill px-3 py-1" style="background: #FAF2EA; color: #6E4F3A; border: 1px solid #EADBC8; font-size: 0.78rem; font-weight: 600;">
+                  ชื่อเล่น: <%= member.nickname %>
+                </span>
+              <% } %>
+            </div>
+
+            <h1 class="member-name-serif"><%= member.displayName %></h1>
+
+            <div class="d-flex flex-wrap gap-3 small" style="color: #7D6452;">
+              <span>✉ <%= member.email || (member.provider === 'line' ? 'LINE Account' : 'Krumby Member') %></span>
+              <% if (member.savedPhone) { %>
+                <span>📞 <%= member.savedPhone %></span>
+              <% } %>
+            </div>
           </div>
 
-          <div class="member-badges">
-            <span class="badge-tier">KRUMBY MEMBER</span>
-            <% if (member.nickname) { %>
-              <span class="badge-nickname">ชื่อเล่น: <%= member.nickname %></span>
-            <% } %>
+          <div class="col-12 col-md-5 points-divider ps-md-4 pt-md-3">
+            <p class="mb-1 small fw-semibold" style="color: #8A7260;">แต้มสะสมของคุณ</p>
+            <div class="d-flex align-items-baseline gap-2 mb-1">
+              <span class="points-number-serif"><%= points %></span>
+              <span class="fw-semibold" style="color: #3D2516;">แต้ม</span>
+            </div>
+            <p class="mb-2 small" style="color: #8A7260;">ทุกยอดซื้อ ฿100 = 1 แต้ม</p>
+            <a href="/#menu" class="small fw-semibold text-decoration-none" style="color: #9E5869; border-bottom: 1.5px solid #9E5869; padding-bottom: 2px;">
+              เลือกซื้อขนมสะสมแต้ม →
+            </a>
           </div>
-
-          <h1 class="member-name"><%= member.displayName %></h1>
-
-          <div class="member-meta">
-            <span>✉ <%= member.email || (member.provider === 'line' ? 'เชื่อมต่อผ่านบัญชี LINE' : 'สมาชิก Krumby') %></span>
-            <% if (member.savedPhone) { %>
-              <span>📞 <%= member.savedPhone %></span>
-            <% } %>
-          </div>
-        </div>
-
-        <!-- คะแนนสะสม -->
-        <div class="points-box">
-          <p style="margin: 0 0 2px; font-size: 0.82rem; color: #8A7260; font-weight: 600;">แต้มสะสมของคุณ</p>
-          <div style="display: flex; align-items: baseline; gap: 8px;">
-            <span style="font-family: 'Playfair Display', Georgia, serif; font-size: 2.5rem; font-weight: 700; color: #3D2516;"><%= points %></span>
-            <span style="font-size: 0.95rem; color: #3D2516; font-weight: 600;">แต้ม</span>
-          </div>
-          <p style="margin: 2px 0 10px; font-size: 0.8rem; color: #8A7260;">ทุกยอดซื้อ ฿100 = 1 แต้ม</p>
-          <a href="/#menu" style="font-size: 0.84rem; font-weight: 600; color: #9E5869; text-decoration: none; border-bottom: 1.5px solid #9E5869; padding-bottom: 2px;">
-            เลือกซื้อขนมสะสมแต้ม →
-          </a>
         </div>
       </div>
     </section>
 
     <!-- ฟอร์มแก้ไขชื่อเล่นและที่อยู่จัดส่ง -->
-    <div id="editProfileBox" style="display: none; background: #FFFFFF; margin-top: 16px; padding: 26px 30px; border-radius: 24px; border: 1px solid #EFE3D6; box-shadow: 0 12px 30px rgba(74, 44, 24, 0.04);">
-      <h3 style="margin: 0 0 16px; color: #3D2516; font-size: 1.12rem;">แก้ไขข้อมูลสมาชิกและที่อยู่จัดส่งเริ่มต้น</h3>
+    <div id="editProfileBox" class="card p-4 mt-3" style="display: none;">
+      <h3 class="h5 fw-bold mb-3" style="color: #3D2516;">แก้ไขข้อมูลสมาชิกและที่อยู่จัดส่งเริ่มต้น</h3>
       <form method="post" action="/profile/update">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;">
-          <div>
-            <label style="font-size: 0.84rem; color: #7D6452; font-weight: 600;">ชื่อที่แสดง</label>
-            <input type="text" name="displayName" value="<%= member.displayName %>" required style="margin-top: 4px;">
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label small fw-semibold" style="color: #7D6452;">ชื่อที่แสดง</label>
+            <input type="text" name="displayName" value="<%= member.displayName %>" required class="form-control">
           </div>
-          <div>
-            <label style="font-size: 0.84rem; color: #7D6452; font-weight: 600;">ชื่อเล่น</label>
-            <input type="text" name="nickname" value="<%= member.nickname || '' %>" placeholder="เช่น Kwan" style="margin-top: 4px;">
+          <div class="col-12 col-md-6">
+            <label class="form-label small fw-semibold" style="color: #7D6452;">ชื่อเล่น</label>
+            <input type="text" name="nickname" value="<%= member.nickname || '' %>" placeholder="เช่น Kwan" class="form-control">
           </div>
-          <div>
-            <label style="font-size: 0.84rem; color: #7D6452; font-weight: 600;">เบอร์โทรศัพท์จัดส่ง</label>
-            <input type="tel" name="savedPhone" value="<%= member.savedPhone || '' %>" placeholder="08XXXXXXXX" style="margin-top: 4px;">
+          <div class="col-12 col-md-6">
+            <label class="form-label small fw-semibold" style="color: #7D6452;">เบอร์โทรศัพท์จัดส่ง</label>
+            <input type="tel" name="savedPhone" value="<%= member.savedPhone || '' %>" placeholder="08XXXXXXXX" class="form-control">
           </div>
-          <div>
-            <label style="font-size: 0.84rem; color: #7D6452; font-weight: 600;">รหัสไปรษณีย์</label>
-            <input type="text" name="savedPostalCode" value="<%= member.savedPostalCode || '' %>" placeholder="11120" style="margin-top: 4px;">
+          <div class="col-12 col-md-6">
+            <label class="form-label small fw-semibold" style="color: #7D6452;">รหัสไปรษณีย์</label>
+            <input type="text" name="savedPostalCode" value="<%= member.savedPostalCode || '' %>" placeholder="11120" class="form-control">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold" style="color: #7D6452;">ที่อยู่จัดส่งประจำ</label>
+            <textarea name="savedAddress" rows="2" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด" class="form-control"><%= member.savedAddress || '' %></textarea>
           </div>
         </div>
-        <div style="margin-top: 12px;">
-          <label style="font-size: 0.84rem; color: #7D6452; font-weight: 600;">ที่อยู่จัดส่งประจำ</label>
-          <textarea name="savedAddress" rows="2" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด" style="margin-top: 4px;"><%= member.savedAddress || '' %></textarea>
-        </div>
-        <div style="display: flex; gap: 10px; margin-top: 14px;">
-          <button type="submit" class="btn" style="border-radius: 999px; padding: 10px 24px;">บันทึกข้อมูล</button>
-          <button type="button" onclick="toggleEditProfile()" style="background: transparent; color: #7D6452; border: 1px solid #E5D7C8; border-radius: 999px; padding: 10px 20px;">ยกเลิก</button>
+        <div class="d-flex gap-2 mt-3">
+          <button type="submit" class="btn">บันทึกข้อมูล</button>
+          <button type="button" onclick="toggleEditProfile()" class="btn" style="background: transparent; color: #7D6452; border: 1px solid #E5D7C8;">ยกเลิก</button>
         </div>
       </form>
     </div>
 
     <!-- แถบเมนูแท็บ 3 หัวข้อ -->
-    <div class="profile-tabs">
+    <div class="d-flex gap-4 my-4" style="border-bottom: 1px solid #E6D8C8;">
       <button type="button" class="profile-tab <%= orders.length === 0 ? 'active' : '' %>" data-tab="coupons">
         🎟️ คูปองของฉัน
       </button>
@@ -363,21 +333,26 @@
       </button>
     </div>
 
-    <!-- แท็บที่ 1: คูปองของฉัน -->
+    <!-- แท็บที่ 1: คูปองของฉัน (คำนวณวันหมดอายุสิ้นเดือนตามเวลาจริง) -->
+    <%
+      const now = new Date();
+      const couponExpiry = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+      const isCouponExpired = now > couponExpiry;
+      const expiryLabel = couponExpiry.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+    %>
     <div id="tab-coupons" class="tab-panel <%= orders.length === 0 ? 'active' : '' %>">
-      <p style="font-size: 0.86rem; color: #8A7260; font-weight: 600; margin: 0 0 12px;">พร้อมใช้</p>
-      <div style="background: #FFFFFF; border: 1px solid #EFE3D6; border-radius: 20px; display: flex; align-items: stretch; overflow: hidden;">
-        <div style="width: 110px; background: #F4E6E8; color: #A65A6D; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 700; border-right: 2px dashed #DFC2C8; flex-shrink: 0;">
+      <p class="small fw-semibold mb-2" style="color: #8A7260;">พร้อมใช้</p>
+      <div class="card overflow-hidden flex-row align-items-stretch">
+        <div class="d-flex align-items-center justify-content-center fw-bold fs-4 flex-shrink-0" style="width: 110px; background: #F4E6E8; color: #9E5869; border-right: 2px dashed #DFC2C8;">
           5%
         </div>
-        <div style="flex: 1; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+        <div class="flex-grow-1 p-3 px-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div>
-            <h3 style="margin: 0 0 4px; font-size: 1.05rem; color: #3D2516;">สิทธิ์สมาชิก ลด 5% ประจำเดือน</h3>
-            <p style="margin: 0 0 2px; font-size: 0.85rem; color: #7D6452;">ขั้นต่ำ ฿300</p>
-            <p style="margin: 0; font-size: 0.8rem; color: #9C8573;">ใช้ได้ถึง 1 ม.ค. 2027 00:00 น.</p>
+            <h3 class="h6 fw-bold mb-1" style="color: #3D2516;">สิทธิ์สมาชิก ลด 5% ประจำเดือน</h3>
+            <p class="mb-0 small" style="color: #7D6452;">ขั้นต่ำ ฿300 · ใช้ได้ถึง <%= expiryLabel %></p>
           </div>
-          <span style="background: #E2F1E4; color: #2E7D32; padding: 5px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;">
-            ใช้ได้
+          <span class="badge rounded-pill px-3 py-2 <%= isCouponExpired ? 'coupon-expired' : 'coupon-active' %>">
+            <%= isCouponExpired ? 'หมดอายุ' : 'ใช้ได้' %>
           </span>
         </div>
       </div>
@@ -386,12 +361,14 @@
     <!-- แท็บที่ 2: ประวัติการสั่งซื้อและสถานะการจัดส่ง -->
     <div id="tab-orders" class="tab-panel <%= orders.length > 0 ? 'active' : '' %>">
       <% if (orders.length === 0) { %>
-        <div style="background: #FFFFFF; border: 1px solid #EFE3D6; text-align: center; padding: 42px 20px; border-radius: 22px;">
-          <p style="color: #7D6452; margin: 0 0 16px;">ยังไม่มีประวัติคำสั่งซื้อในบัญชีนี้</p>
-          <a href="/#menu" class="btn" style="border-radius: 999px; padding: 12px 32px;">ไปเลือกขนม Krumby</a>
+        <div class="card text-center py-5 px-3">
+          <p class="mb-3" style="color: #7D6452;">ยังไม่มีประวัติคำสั่งซื้อในบัญชีนี้</p>
+          <div>
+            <a href="/#menu" class="btn">ไปเลือกขนม Krumby</a>
+          </div>
         </div>
       <% } else { %>
-        <div style="display: grid; gap: 16px;">
+        <div class="d-flex flex-column gap-3">
           <%
             const statusLabels = {
               pending: 'รอดำเนินการ',
@@ -405,11 +382,11 @@
           <% orders.forEach((order) => {
                const currentIdx = stepKeys.indexOf(order.status);
           %>
-            <div style="background: #FFFFFF; border: 1px solid #EFE3D6; padding: 22px 26px; border-radius: 22px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
+            <div class="card p-4">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                 <div>
                   <strong style="color: #3D2516; font-size: 1.02rem;">คำสั่งซื้อ #<%= String(order._id).slice(-6).toUpperCase() %></strong>
-                  <span style="margin-left: 10px; font-size: 0.82rem; color: #8A7260;">
+                  <span class="ms-2 small" style="color: #8A7260;">
                     <%= new Date(order.createdAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) %>
                   </span>
                 </div>
@@ -429,22 +406,22 @@
                 </div>
               <% } %>
 
-              <ul style="margin: 10px 0; padding-left: 18px; font-size: 0.92rem; color: #4A2C18;">
+              <ul class="my-2 ps-3 small" style="color: #4A2C18;">
                 <% order.items.forEach((item) => { %>
-                  <li style="margin-bottom: 4px;"><%= item.name %> × <%= item.quantity %> — <strong>฿<%= (Number(item.unitPrice || 0) * Number(item.quantity || 0)).toLocaleString('th-TH') %></strong></li>
+                  <li class="mb-1"><%= item.name %> × <%= item.quantity %> — <strong>฿<%= (Number(item.unitPrice || 0) * Number(item.quantity || 0)).toLocaleString('th-TH') %></strong></li>
                 <% }) %>
               </ul>
 
               <% if (order.trackingNumber) { %>
-                <div style="background: #FAF5EE; padding: 10px 14px; border-radius: 12px; margin: 10px 0; font-size: 0.88rem; color: #3D2516; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 my-2 p-2 px-3 rounded-3 small" style="background: #FAF5EE; color: #3D2516;">
                   <span>🚚 <strong>ข้อมูลพัสดุ:</strong> <%= order.courier ? `${order.courier} · ` : '' %>เลขพัสดุ <strong style="font-family: monospace;"><%= order.trackingNumber %></strong></span>
-                  <button type="button" class="copy-btn" data-copy="<%= order.trackingNumber %>" style="background: #FFFFFF; color: #3D2516; border: 1px solid #DFD1C2; border-radius: 999px; padding: 4px 12px; font-size: 0.78rem; cursor: pointer;">คัดลอกเลขพัสดุ</button>
+                  <button type="button" class="btn btn-sm copy-btn" data-copy="<%= order.trackingNumber %>" style="background: #FFFFFF; color: #3D2516; border: 1px solid #DFD1C2; padding: 4px 12px; font-size: 0.78rem;">คัดลอกเลขพัสดุ</button>
                 </div>
               <% } %>
 
-              <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #EFE3D6; padding-top: 10px; margin-top: 10px;">
-                <span style="font-size: 0.84rem; color: #8A7260;">ได้รับ +<%= Math.floor(Number(order.total || 0) / 100) %> แต้ม</span>
-                <span style="font-weight: 700; color: #3D2516; font-size: 1.02rem;">
+              <div class="d-flex justify-content-between align-items-center pt-2 mt-2" style="border-top: 1px dashed #EFE3D6;">
+                <span class="small" style="color: #8A7260;">ได้รับ +<%= Math.floor(Number(order.total || 0) / 100) %> แต้ม</span>
+                <span class="fw-bold" style="color: #3D2516; font-size: 1.02rem;">
                   ยอดรวมสุทธิ: ฿<%= Number(order.total || 0).toLocaleString('th-TH') %>
                 </span>
               </div>
@@ -456,14 +433,14 @@
 
     <!-- แท็บที่ 3: ชวนเพื่อน -->
     <div id="tab-invite" class="tab-panel">
-      <div style="background: #FFFFFF; border: 1px solid #EFE3D6; padding: 32px 24px; border-radius: 22px; text-align: center;">
-        <h3 style="margin: 0 0 8px; color: #3D2516;">ชวนเพื่อนมาอร่อยกับบราวนี่ Krumby</h3>
-        <p style="color: #7D6452; font-size: 0.92rem; margin: 0 0 18px;">
+      <div class="card p-4 p-md-5 text-center">
+        <h3 class="h5 fw-bold mb-2" style="color: #3D2516;">ชวนเพื่อนมาอร่อยกับบราวนี่ Krumby</h3>
+        <p class="small mb-3" style="color: #7D6452;">
           แชร์ลิงก์ร้านให้เพื่อนสั่งขนมโฮมเมดอบสดใหม่ไปด้วยกัน
         </p>
-        <div style="display: flex; max-width: 440px; margin: 0 auto; gap: 8px;">
-          <input type="text" id="inviteLink" value="https://krumby-project.onrender.com/" readonly style="margin: 0; background: #FAF6F1;">
-          <button type="button" class="btn copy-btn" data-copy="https://krumby-project.onrender.com/" style="white-space: nowrap; border-radius: 999px;">คัดลอกลิงก์</button>
+        <div class="d-flex mx-auto gap-2" style="max-width: 440px;">
+          <input type="text" id="inviteLink" value="https://krumby-project.onrender.com/" readonly class="form-control rounded-pill" style="background: #FAF6F1;">
+          <button type="button" class="btn copy-btn" data-copy="https://krumby-project.onrender.com/" style="white-space: nowrap;">คัดลอกลิงก์</button>
         </div>
       </div>
     </div>
@@ -490,7 +467,7 @@
         const text = btn.getAttribute('data-copy');
         if (!text) return;
         navigator.clipboard?.writeText(text);
-        alert('คัดลอก "' + text + '" เรียบร้อยแล้ว!');
+        alert('Copied: ' + text);
       });
     });
   </script>

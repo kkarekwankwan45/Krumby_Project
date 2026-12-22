@@ -25,18 +25,28 @@
   .badge-shipped { background: #D1ECF1; color: #0C5460; }
   .badge-completed { background: #D4EDDA; color: #155724; }
   .badge-cancelled { background: #F8D7DA; color: #721C24; }
+  .field-error {
+    color: #B71C1C;
+    font-size: 0.8rem;
+    margin-top: 4px;
+    display: none;
+  }
+  .input-invalid {
+    border-color: #DC3545 !important;
+    background-color: #FFF8F8 !important;
+  }
 </style>
 
-<h1 style="margin-bottom: 24px; color: var(--choco-deep);">ตะกร้าสินค้า</h1>
+<h1 class="mb-4" style="color: var(--choco-deep);">ตะกร้าสินค้า</h1>
 
 <% if (typeof error !== 'undefined' && error) { %>
-  <div style="background: #F8D7DA; color: #721C24; padding: 12px 18px; border-radius: 12px; margin-bottom: 20px; font-weight: 600;">
+  <div class="alert alert-danger rounded-4 fw-semibold mb-4" role="alert">
     <%= error %>
   </div>
 <% } %>
 
 <% if (!items || !items.length) { %>
-  <div class="card" style="text-align: center; padding: 48px 24px;">
+  <div class="card text-center py-5 px-3">
     <p style="color: var(--text-muted); margin: 0 0 18px;">ยังไม่มีขนมในตะกร้า</p>
     <div>
       <a href="/" class="btn">เลือกดูเมนูขนม</a>
@@ -48,20 +58,21 @@
     const remaining = Math.max(0, freeShipTarget - total);
   %>
 
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; align-items: start;">
-    <!-- รายการสินค้าในตะกร้า -->
-    <div style="display: flex; flex-direction: column; gap: 14px;">
+  <!-- จัดหน้าด้วย Bootstrap Grid รองรับทั้งจอมือถือและคอมพิวเตอร์ -->
+  <div class="row g-4 align-items-start">
+    <!-- คอลัมน์ซ้าย: รายการสินค้าในตะกร้า -->
+    <div class="col-12 col-lg-7 d-flex flex-column gap-3">
       <% items.forEach(item => { %>
-        <div class="card" style="flex-direction: row; justify-content: space-between; align-items: center; padding: 18px 22px;">
+        <div class="card flex-row justify-content-between align-items-center p-3 px-4">
           <div>
             <strong style="font-size: 1.05rem; color: var(--choco-deep);"><%= item.product.name %> × <%= item.quantity %></strong>
-            <p style="margin: 4px 0 0; font-size: 0.88rem; color: var(--text-muted);">
+            <p class="mb-0 mt-1" style="font-size: 0.88rem; color: var(--text-muted);">
               ชิ้นละ ฿<%= item.product.price.toLocaleString('th-TH') %>
             </p>
           </div>
-          <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="d-flex align-items-center gap-3">
             <strong style="font-size: 1.05rem;">฿<%= (item.product.price * item.quantity).toLocaleString('th-TH') %></strong>
-            <form method="post" action="/cart/remove/<%= item.product.id %>" style="margin: 0;">
+            <form method="post" action="/cart/remove/<%= item.product.id %>" class="m-0">
               <button type="submit" style="background: #F5D5D2; color: #8A2C2C; padding: 6px 14px; font-size: 0.85rem;">ลบ</button>
             </form>
           </div>
@@ -69,84 +80,91 @@
       <% }) %>
     </div>
 
-    <!-- กล่องสรุปยอดและฟอร์มยืนยันสั่งซื้อ -->
-    <div style="background: var(--soft-blush); padding: 26px; border-radius: 22px;">
-      <h2 style="margin: 0 0 14px; font-size: 1.6rem; color: var(--choco-deep);">
-        รวม ฿<%= total.toLocaleString('th-TH') %>
-      </h2>
+    <!-- คอลัมน์ขวา: กล่องสรุปยอดและฟอร์มยืนยันสั่งซื้อ -->
+    <div class="col-12 col-lg-5">
+      <div style="background: var(--soft-blush); padding: 26px; border-radius: 22px;">
+        <h2 class="mb-3" style="font-size: 1.6rem; color: var(--choco-deep);">
+          รวม ฿<%= total.toLocaleString('th-TH') %>
+        </h2>
 
-      <div style="background: rgba(255, 255, 255, 0.55); padding: 10px 14px; border-radius: 12px; font-size: 0.88rem; color: var(--choco-dark); margin-bottom: 12px;">
-        <% if (remaining === 0) { %>
-          🎉 ยินดีด้วย! ออเดอร์นี้ได้รับสิทธิ์ส่งฟรีแล้ว
+        <div style="background: rgba(255, 255, 255, 0.55); padding: 10px 14px; border-radius: 12px; font-size: 0.88rem; color: var(--choco-dark); margin-bottom: 12px;">
+          <% if (remaining === 0) { %>
+            🎉 ยินดีด้วย! ออเดอร์นี้ได้รับสิทธิ์ส่งฟรีแล้ว
+          <% } else { %>
+            🚚 ส่งฟรีเมื่อซื้อครบ ฿2,000 · อีก ฿<%= remaining.toLocaleString('th-TH') %>
+          <% } %>
+        </div>
+
+        <% if (activeMember) { %>
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3" style="background: #FFFFFF; padding: 10px 14px; border-radius: 12px; font-size: 0.84rem; color: var(--choco-deep);">
+            <span>✨ บัญชี <strong><%= activeMember.displayName %></strong> (+<%= Math.floor(total / 100) %> แต้ม)</span>
+            <a href="/profile" style="color: #9E5869; font-weight: 700; text-decoration: none;">ดูโปรไฟล์ →</a>
+          </div>
         <% } else { %>
-          🚚 ส่งฟรีเมื่อซื้อครบ ฿2,000 · อีก ฿<%= remaining.toLocaleString('th-TH') %>
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3" style="background: rgba(255, 255, 255, 0.7); padding: 10px 14px; border-radius: 12px; font-size: 0.84rem; color: var(--text-muted);">
+            <span>เข้าสู่ระบบเพื่อสะสมแต้มและบันทึกประวัติ</span>
+            <a href="/login" style="color: var(--choco-deep); font-weight: 700; text-decoration: underline;">เข้าสู่ระบบ</a>
+          </div>
         <% } %>
+
+        <hr style="border: none; border-top: 1px solid var(--border-soft); margin: 18px 0;">
+
+        <h3 class="mb-3" style="font-size: 1.15rem; color: var(--choco-deep);">ยืนยันสั่งซื้อ</h3>
+
+        <!-- กล่องแจ้งเตือนเมื่อ JS DOM ตรวจสอบพบข้อมูลไม่ถูกต้อง -->
+        <div id="formAlertBox" class="alert alert-danger py-2 px-3 rounded-3 small fw-semibold" style="display: none;"></div>
+
+        <form id="checkoutForm" method="post" action="/checkout" novalidate class="d-flex flex-column gap-3 m-0">
+          <div>
+            <label for="customerName" class="form-label fw-bold mb-1" style="font-size: 0.88rem; color: var(--choco-deep);">
+              ชื่อผู้ซื้อ
+            </label>
+            <input type="text" id="customerName" name="customerName" required value="<%= activeMember ? activeMember.displayName : '' %>" placeholder="กรอกชื่อ-นามสกุลผู้รับ" class="form-control" style="padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-soft);">
+            <div id="err-customerName" class="field-error">กรุณากรอกชื่อ-นามสกุลผู้รับอย่างน้อย 2 ตัวอักษร</div>
+          </div>
+
+          <div>
+            <label for="phone" class="form-label fw-bold mb-1" style="font-size: 0.88rem; color: var(--choco-deep);">
+              เบอร์โทร
+            </label>
+            <input type="tel" id="phone" name="phone" required value="<%= activeMember ? (activeMember.savedPhone || '') : '' %>" placeholder="เช่น 0812345678" class="form-control" style="padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-soft);">
+            <div id="err-phone" class="field-error">กรุณากรอกเบอร์โทรศัพท์มือถือให้ถูกต้อง (ตัวเลข 9–10 หลัก)</div>
+          </div>
+
+          <div>
+            <label for="address" class="form-label fw-bold mb-1" style="font-size: 0.88rem; color: var(--choco-deep);">
+              ที่อยู่จัดส่ง
+            </label>
+            <textarea id="address" name="address" rows="3" required placeholder="บ้านเลขที่ ซอย ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด" class="form-control" style="padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-soft);"><%= activeMember ? (activeMember.savedAddress || '') : '' %></textarea>
+            <div id="err-address" class="field-error">กรุณากรอกที่อยู่จัดส่งให้ครบถ้วน</div>
+          </div>
+
+          <div>
+            <label for="postalCode" class="form-label fw-bold mb-1" style="font-size: 0.88rem; color: var(--choco-deep);">
+              รหัสไปรษณีย์
+            </label>
+            <input type="text" id="postalCode" name="postalCode" required maxlength="5" inputmode="numeric" value="<%= activeMember ? (activeMember.savedPostalCode || '') : '' %>" placeholder="เช่น 11120" class="form-control" style="padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-soft);">
+            <div id="err-postalCode" class="field-error">กรุณากรอกรหัสไปรษณีย์เป็นตัวเลข 5 หลัก</div>
+          </div>
+
+          <button type="submit" class="w-100 mt-1" style="padding: 14px; border-radius: 999px; font-size: 1rem;">
+            ยืนยันคำสั่งซื้อ →
+          </button>
+        </form>
       </div>
-
-      <!-- แจ้งสถานะบัญชีสมาชิกและแต้มที่จะได้รับ -->
-      <% if (activeMember) { %>
-        <div style="background: #FFFFFF; padding: 10px 14px; border-radius: 12px; font-size: 0.84rem; color: var(--choco-deep); margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <span>✨ สั่งซื้อในบัญชี <strong><%= activeMember.displayName %></strong> (+<%= Math.floor(total / 100) %> แต้ม)</span>
-          <a href="/profile" style="color: #9E5869; font-weight: 700; text-decoration: none;">ดูโปรไฟล์ →</a>
-        </div>
-      <% } else { %>
-        <div style="background: rgba(255, 255, 255, 0.7); padding: 10px 14px; border-radius: 12px; font-size: 0.84rem; color: var(--text-muted); margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <span>เข้าสู่ระบบเพื่อสะสมแต้มและบันทึกประวัติ</span>
-          <a href="/login" style="color: var(--choco-deep); font-weight: 700; text-decoration: underline;">เข้าสู่ระบบ</a>
-        </div>
-      <% } %>
-
-      <hr style="border: none; border-top: 1px solid var(--border-soft); margin: 18px 0;">
-
-      <h3 style="margin: 0 0 14px; font-size: 1.15rem; color: var(--choco-deep);">ยืนยันสั่งซื้อ</h3>
-
-      <form method="post" action="/checkout" style="display: flex; flex-direction: column; gap: 12px; margin: 0;">
-        <div>
-          <label style="display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; color: var(--choco-deep);">
-            ชื่อผู้ซื้อ
-          </label>
-          <input type="text" name="customerName" required value="<%= activeMember ? activeMember.displayName : '' %>" placeholder="กรอกชื่อ-นามสกุลผู้รับ" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-soft); background: #fff;">
-        </div>
-
-        <div>
-          <label style="display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; color: var(--choco-deep);">
-            เบอร์โทร
-          </label>
-          <input type="tel" name="phone" required value="<%= activeMember ? (activeMember.savedPhone || '') : '' %>" placeholder="เช่น 081-234-5678" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-soft); background: #fff;">
-        </div>
-
-        <div>
-          <label style="display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; color: var(--choco-deep);">
-            ที่อยู่จัดส่ง
-          </label>
-          <textarea name="address" rows="3" required placeholder="บ้านเลขที่ ซอย ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-soft); background: #fff; font-family: inherit; resize: vertical;"><%= activeMember ? (activeMember.savedAddress || '') : '' %></textarea>
-        </div>
-
-        <div>
-          <label style="display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; color: var(--choco-deep);">
-            รหัสไปรษณีย์
-          </label>
-          <input type="text" name="postalCode" required pattern="[0-9]{5}" maxlength="5" inputmode="numeric" value="<%= activeMember ? (activeMember.savedPostalCode || '') : '' %>" placeholder="เช่น 11120" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-soft); background: #fff;">
-        </div>
-
-        <button type="submit" style="width: 100%; padding: 14px; border-radius: 999px; font-size: 1rem; margin-top: 6px;">
-          ยืนยันคำสั่งซื้อ →
-        </button>
-      </form>
     </div>
   </div>
 <% } %>
 
 <!-- ส่วนประวัติการสั่งซื้อและสถานะจัดส่ง -->
 <section id="order-history" style="margin-top: 56px; padding-top: 36px; border-top: 1px solid var(--border-soft);">
-  <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 22px;">
+  <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
     <div>
       <p style="letter-spacing: 2px; font-size: 0.8rem; color: var(--text-muted); margin: 0 0 4px;">ORDER HISTORY</p>
-      <h2 style="margin: 0; font-size: 1.65rem; color: var(--choco-deep);">ประวัติการสั่งซื้อของคุณ</h2>
+      <h2 class="m-0" style="font-size: 1.65rem; color: var(--choco-deep);">ประวัติการสั่งซื้อของคุณ</h2>
     </div>
 
-    <!-- ช่องค้นหาประวัติด้วยเบอร์โทรศัพท์ (กรณีเปิดเบราว์เซอร์ใหม่) -->
-    <form method="get" action="/cart#order-history" style="display: flex; gap: 8px; flex-wrap: wrap; margin: 0;">
+    <form method="get" action="/cart#order-history" class="d-flex gap-2 flex-wrap m-0">
       <input type="tel" name="phone" value="<%= phoneQuery %>" placeholder="ค้นหาด้วยเบอร์โทรที่สั่งซื้อ..." style="width: 230px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--border-soft); background: #fff;">
       <button type="submit" style="padding: 9px 18px; font-size: 0.9rem;">ค้นหา</button>
       <% if (phoneQuery) { %>
@@ -156,7 +174,7 @@
   </div>
 
   <% if (!historyList.length) { %>
-    <div class="card" style="text-align: center; padding: 36px 24px;">
+    <div class="card text-center py-4 px-3">
       <p style="color: var(--text-muted); margin: 0;">
         <% if (phoneQuery) { %>
           ไม่พบประวัติการสั่งซื้อสำหรับเบอร์โทร "<%= phoneQuery %>"
@@ -166,13 +184,13 @@
       </p>
     </div>
   <% } else { %>
-    <div style="display: flex; flex-direction: column; gap: 16px;">
+    <div class="d-flex flex-column gap-3">
       <% historyList.forEach(order => { %>
         <% const badge = statusMap[order.status] || statusMap.pending; %>
-        <div class="card" style="padding: 20px 24px;">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--border-soft); padding-bottom: 12px; margin-bottom: 12px;">
+        <div class="card p-4">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 pb-3 mb-3" style="border-bottom: 1px solid var(--border-soft);">
             <div>
-              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
                 <strong style="font-size: 1.05rem; color: var(--choco-deep);">
                   คำสั่งซื้อ #<%= String(order._id).slice(-6).toUpperCase() %>
                 </strong>
@@ -180,35 +198,33 @@
                   <%= badge.label %>
                 </span>
               </div>
-              <p style="margin: 6px 0 0; font-size: 0.85rem; color: var(--text-muted);">
+              <p class="mb-0 mt-1" style="font-size: 0.85rem; color: var(--text-muted);">
                 สั่งเมื่อ: <%= new Date(order.createdAt).toLocaleString('th-TH') %> · ผู้รับ: <%= order.customerName %> (<%= order.phone %>)
               </p>
               <% if (order.address) { %>
-                <p style="margin: 2px 0 0; font-size: 0.85rem; color: var(--text-muted);">
+                <p class="mb-0 mt-1" style="font-size: 0.85rem; color: var(--text-muted);">
                   ที่อยู่จัดส่ง: <%= order.address %> <%= order.postalCode || '' %>
                 </p>
               <% } %>
             </div>
 
-            <div style="text-align: right;">
+            <div class="text-end">
               <span style="font-size: 0.8rem; color: var(--text-muted);">ยอดสุทธิ</span>
-              <strong style="display: block; font-size: 1.25rem; color: #9E4747;">
+              <strong class="d-block" style="font-size: 1.25rem; color: #9E4747;">
                 ฿<%= order.total.toLocaleString('th-TH') %>
               </strong>
             </div>
           </div>
 
-          <!-- รายการขนมในออเดอร์ -->
-          <div style="background: var(--cream-bg); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px;">
+          <div class="mb-3" style="background: var(--cream-bg); border-radius: 12px; padding: 10px 14px;">
             <% order.items.forEach(item => { %>
-              <div style="display: flex; justify-content: space-between; font-size: 0.9rem; padding: 3px 0;">
+              <div class="d-flex justify-content-between py-1" style="font-size: 0.9rem;">
                 <span><%= item.name %> × <%= item.quantity %></span>
                 <span>฿<%= (item.unitPrice * item.quantity).toLocaleString('th-TH') %></span>
               </div>
             <% }) %>
           </div>
 
-          <!-- ข้อมูลพัสดุ (แสดงเมื่อ Admin อัปเดตขนส่ง/เลขพัสดุแล้ว) -->
           <% if (order.courier || order.trackingNumber) { %>
             <div style="background: var(--soft-blush); border-radius: 10px; padding: 10px 14px; font-size: 0.88rem; color: var(--choco-deep);">
               <strong>ข้อมูลการจัดส่ง:</strong>
@@ -221,5 +237,76 @@
     </div>
   <% } %>
 </section>
+
+<!-- JavaScript + DOM ตรวจสอบความถูกต้องของฟอร์มก่อนส่ง -->
+<script>
+  (function () {
+    const form = document.getElementById("checkoutForm");
+    if (!form) return;
+
+    const nameInput = document.getElementById("customerName");
+    const phoneInput = document.getElementById("phone");
+    const addressInput = document.getElementById("address");
+    const postalInput = document.getElementById("postalCode");
+    const alertBox = document.getElementById("formAlertBox");
+
+    function setFieldState(inputEl, errId, isValid) {
+      const errEl = document.getElementById(errId);
+      if (!isValid) {
+        inputEl.classList.add("input-invalid");
+        if (errEl) errEl.style.display = "block";
+      } else {
+        inputEl.classList.remove("input-invalid");
+        if (errEl) errEl.style.display = "none";
+      }
+      return isValid;
+    }
+
+    function validateAll() {
+      const nameValid = setFieldState(
+        nameInput,
+        "err-customerName",
+        nameInput.value.trim().length >= 2
+      );
+      const cleanPhone = phoneInput.value.replace(/[\s-]/g, "");
+      const phoneValid = setFieldState(
+        phoneInput,
+        "err-phone",
+        /^0\d{8,9}$/.test(cleanPhone)
+      );
+      const addrValid = setFieldState(
+        addressInput,
+        "err-address",
+        addressInput.value.trim().length >= 8
+      );
+      const postalValid = setFieldState(
+        postalInput,
+        "err-postalCode",
+        /^\d{5}$/.test(postalInput.value.trim())
+      );
+
+      return nameValid && phoneValid && addrValid && postalValid;
+    }
+
+    [nameInput, phoneInput, addressInput, postalInput].forEach((el) => {
+      el.addEventListener("input", () => {
+        validateAll();
+        if (alertBox.style.display === "block" && validateAll()) {
+          alertBox.style.display = "none";
+        }
+      });
+    });
+
+    form.addEventListener("submit", (e) => {
+      if (!validateAll()) {
+        e.preventDefault();
+        alertBox.textContent = "กรุณาตรวจสอบข้อมูลในช่องที่ขึ้นกรอบสีแดงให้ถูกต้องก่อนยืนยันสั่งซื้อ";
+        alertBox.style.display = "block";
+        const firstInvalid = form.querySelector(".input-invalid");
+        if (firstInvalid) firstInvalid.focus();
+      }
+    });
+  })();
+</script>
 
 <%- include('../partials/footer') %>

@@ -15,6 +15,7 @@ app.set("trust proxy", 1);
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 app.use(express.static(path.join(__dirname, "public")));
+app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // ตั้งค่า Session
@@ -24,7 +25,7 @@ app.use(
     resave: false,
     saveUninitialized: false,
     cookie: {
-      maxAge: 1000 * 60 * 60 * 24 * 7, // เก็บสถานะตะกร้า/แอดมิน/สมาชิกไว้ 7 วัน
+      maxAge: 1000 * 60 * 60 * 24 * 7,
     },
   }),
 );
@@ -42,6 +43,7 @@ app.use((req, res, next) => {
 });
 
 // Routes
+app.use("/api", require("./routes/api"));
 app.use("/", require("./routes/auth"));
 app.use("/", require("./routes/shop"));
 app.use("/admin", require("./routes/admin"));
@@ -63,7 +65,7 @@ mongoose
   .then(() => {
     console.log("Connected to MongoDB");
     app.listen(port, () => {
-      console.log(`Krumby Server Running on port ${port}`);
+      console.log(`Krumby Server Running at http://localhost:${port}`);
     });
   })
   .catch((err) => {
