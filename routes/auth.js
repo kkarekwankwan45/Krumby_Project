@@ -9,6 +9,24 @@ function getBaseUrl(req) {
   return `${proto}://${req.get("host")}`;
 }
 
+// ดึงจำนวนแต้มที่ใช้ในออเดอร์ (รองรับทั้งฟิลด์ใน DB และคำนวณสำรองจากส่วนต่างราคาสินค้า)
+function getEffectivePointsUsed(order) {
+  const savedPts = Number(
+    order.pointsRedeemed || order.pointsDiscount || order.pointsUsed || 0,
+  );
+  if (savedPts > 0) return savedPts;
+
+  const itemsSubtotal = (order.items || []).reduce(
+    (sum, it) => sum + Number(it.unitPrice || 0) * Number(it.quantity || 0),
+    0,
+  );
+  const baseSubtotal =
+    Number(order.subtotal || 0) > 0 ? Number(order.subtotal) : itemsSubtotal;
+  const couponDisc = Number(order.discount || 0);
+  const netTotal = Number(order.total || 0);
+  return Math.max(0, Math.round(baseSubtotal - couponDisc - netTotal));
+}
+
 // หน้าเลือกเข้าสู่ระบบ / สมัครสมาชิกสำหรับลูกค้า
 router.get("/login", (req, res) => {
   if (req.session.customer) return res.redirect("/profile");
@@ -228,9 +246,19 @@ router.get("/profile", async (req, res, next) => {
       conditions.push({ phone: member.savedPhone });
     }
 
-    const orders = await Order.find({ $or: conditions })
+    const rawOrders = await Order.find({ $or: conditions })
       .sort({ createdAt: -1 })
       .lean();
+
+    // เติมค่า pointsRedeemed / pointsDiscount ให้ครบทุกออเดอร์ก่อนส่งไปหน้าโปรไฟล์
+    const orders = rawOrders.map((o) => {
+      const effectivePts = getEffectivePointsUsed(o);
+      return {
+        ...o,
+        pointsRedeemed: effectivePts,
+        pointsDiscount: effectivePts,
+      };
+    });
 
     // แต้มคงเหลือ = แต้มที่สะสมได้ (ทุก ฿100 = 1 แต้ม) ลบ แต้มที่ใช้ไปแล้ว (ไม่นับออเดอร์ cancelled)
     const activeOrders = orders.filter((o) => o.status !== "cancelled");

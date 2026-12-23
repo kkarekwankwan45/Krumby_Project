@@ -209,7 +209,6 @@
     completed: 'สำเร็จ',
     cancelled: 'ยกเลิกแล้ว'
   };
-  // ช่องเลือกสถานะของแอดมิน (เอา "สำเร็จ" และ "ยกเลิก" ออก — ต้องมาจากคำขอของลูกค้าเท่านั้น)
   const statusOptions = [
     { value: 'pending', label: '1. รอดำเนินการ' },
     { value: 'preparing', label: '2. กำลังแพ็กขนม' },
@@ -226,7 +225,6 @@
   <a href="/admin/products">← กลับหน้าจัดการเมนู</a>
 </div>
 
-<!-- ปุ่มแจ้งเตือนคำขอยกเลิกรายการ (แยกจากแถบสถานะ) -->
 <% if (safeCounts.cancel_requested > 0 || currentFilter === 'cancel_requested') { %>
   <div class="cancel-notify-banner">
     <div>
@@ -250,7 +248,6 @@
   </div>
 <% } %>
 
-<!-- แถบกรองดูรายการออเดอร์ -->
 <div class="order-filter-bar">
   <a href="/admin/orders?status=all" class="filter-pill-link <%= currentFilter === 'all' ? 'is-active' : '' %>">
     ทั้งหมด (<%= safeCounts.all %>)
@@ -283,11 +280,21 @@
       const isCompleted = order.status === 'completed';
       const isCancelled = order.status === 'cancelled';
       const isCustomerConfirmed = Boolean(order.customerConfirmedAt);
-      const ptsUsed = Number(order.pointsRedeemed || order.pointsDiscount || 0);
-      const ptsDisc = Number(order.pointsDiscount || 0);
+
+      // คำนวณยอดใช้แต้มทั้งจากฟิลด์ในฐานข้อมูล และคำนวณสำรองจากส่วนต่างราคาสินค้ากรณีออเดอร์ก่อนรีสตาร์ต
+      const itemsSubtotal = (order.items || []).reduce(
+        (sum, it) => sum + Number(it.unitPrice || 0) * Number(it.quantity || 0),
+        0
+      );
+      const baseSubtotal = Number(order.subtotal || 0) > 0 ? Number(order.subtotal) : itemsSubtotal;
+      const couponDisc = Number(order.discount || 0);
+      const netTotal = Number(order.total || 0);
+      const savedPtsDisc = Number(order.pointsDiscount || order.pointsRedeemed || order.pointsUsed || 0);
+      const inferredPtsDisc = Math.max(0, baseSubtotal - couponDisc - netTotal);
+      const ptsDisc = savedPtsDisc > 0 ? savedPtsDisc : inferredPtsDisc;
+      const ptsUsed = Number(order.pointsRedeemed || order.pointsUsed || ptsDisc);
     %>
     <div class="admin-order-card <%= isPendingCancelReq ? 'is-cancel-alert' : '' %>">
-      <!-- หัวการ์ดออเดอร์ -->
       <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
         <div>
           <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
@@ -326,11 +333,11 @@
         <div class="text-md-end">
           <div class="small" style="color: var(--text-muted);">ยอดรวมสุทธิ</div>
           <div class="fw-bold" style="color: #9E4747; font-size: 1.28rem;">
-            ฿<%= Number(order.total || 0).toLocaleString('th-TH') %>
+            ฿<%= netTotal.toLocaleString('th-TH') %>
           </div>
-          <% if (order.discount > 0) { %>
+          <% if (couponDisc > 0) { %>
             <div class="small fw-semibold" style="color: #2E7D32;">
-              🎟️ คูปอง <%= order.couponCode || 'KRUMBY5' %> (−฿<%= Number(order.discount).toLocaleString('th-TH') %>)
+              🎟️ คูปอง <%= order.couponCode || 'KRUMBY5' %> (−฿<%= couponDisc.toLocaleString('th-TH') %>)
             </div>
           <% } %>
           <% if (ptsDisc > 0) { %>
@@ -341,7 +348,6 @@
         </div>
       </div>
 
-      <!-- กล่องยืนยัน / ปฏิเสธคำขอยกเลิกรายการจากลูกค้า -->
       <% if (isPendingCancelReq) { %>
         <div class="cancel-review-box">
           <div class="fw-bold mb-1" style="color: #9C4A00;">
@@ -353,7 +359,7 @@
               · ส่งคำขอเมื่อ <%= new Date(order.cancelRequestedAt).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) %>
             <% } %>
             <% if (ptsUsed > 0) { %>
-              <div class="mt-1">*(เมื่อยืนยันยกเลิก ระบบจะคืน <%= ptsUsed.toLocaleString('th-TH') %> แต้มกลับเข้าบัญชีลูกค้าอัตโนมัติ)*</div>
+              <div class="mt-1">(เมื่อยืนยันยกเลิก ระบบจะคืน <%= ptsUsed.toLocaleString('th-TH') %> แต้มกลับเข้าบัญชีลูกค้าอัตโนมัติ)</div>
             <% } %>
           </div>
           <div class="d-flex flex-wrap gap-2">
@@ -371,7 +377,6 @@
         </div>
       <% } %>
 
-      <!-- รายการสินค้าและส่วนลดในออเดอร์ -->
       <div class="order-items-strip">
         <% (order.items || []).forEach((it) => { %>
           <div class="order-items-row">
@@ -379,10 +384,10 @@
             <strong>฿<%= (Number(it.unitPrice || 0) * Number(it.quantity || 0)).toLocaleString('th-TH') %></strong>
           </div>
         <% }) %>
-        <% if (order.discount > 0) { %>
+        <% if (couponDisc > 0) { %>
           <div class="order-items-row is-discount-row">
             <span>ส่วนลดคูปอง (<%= order.couponCode || 'KRUMBY5' %>)</span>
-            <strong>−฿<%= Number(order.discount).toLocaleString('th-TH') %></strong>
+            <strong>−฿<%= couponDisc.toLocaleString('th-TH') %></strong>
           </div>
         <% } %>
         <% if (ptsDisc > 0) { %>
@@ -393,7 +398,6 @@
         <% } %>
       </div>
 
-      <!-- แถบจัดการสถานะ: แอดมินปรับได้เฉพาะ 3 ขั้นแรก (สำเร็จ/ยกเลิกต้องมาจากลูกค้าเท่านั้น) -->
       <% if (isPendingCancelReq) { %>
         <div class="admin-locked-notice">
           🔒 ล็อกการแก้ไขสถานะ — ลูกค้าส่งคำขอยกเลิกเข้ามาเอง แอดมินไม่สามารถแก้ไขสถานะเองได้ กรุณากดยืนยันหรือปฏิเสธคำขอด้านบน
