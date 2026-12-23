@@ -6,6 +6,7 @@
   const pageHeading = isEdit ? 'แก้ไขสินค้า' : 'เพิ่มสินค้าใหม่';
   const submitLabel = isEdit ? 'บันทึกข้อมูล' : 'เพิ่มสินค้า';
   const currentImg = product?.imageUrl || '';
+  const isBase64Img = currentImg.startsWith('data:image/');
   const cats = ['บราวนี่', 'เซ็ต', 'คุกกี้', 'เครื่องดื่ม', 'ทั่วไป'];
 %>
 
@@ -72,7 +73,7 @@
 
     <label>
       รายละเอียด
-      <textarea name="description" rows="3" placeholder="คำอธิบายรสชาติหรือส่วนผสมของขนม"><%= product?.description || '' %></textarea>
+      <textarea name="description" rows="4" placeholder="คำอธิบายรสชาติหรือส่วนผสมของขนม"><%= product?.description || '' %></textarea>
     </label>
 
     <label>
@@ -80,9 +81,15 @@
       <input type="file" id="imageFileInput" name="imageFile" accept="image/*" class="form-control">
     </label>
 
+    <!-- เก็บค่ารูปเดิม (รวมถึง Base64) ไว้ส่งให้เซิร์ฟเวอร์โดยไม่แสดงให้รกตา -->
+    <input type="hidden" id="imageUrlHidden" name="imageUrl" value="<%= currentImg %>">
+
     <label>
       หรือใส่ URL รูปภาพ (ไม่บังคับ)
-      <input type="text" id="imageUrlInput" name="imageUrl" value="<%= currentImg %>" placeholder="https://... หรือ /images/fresh-milk.jpeg">
+      <input type="text"
+             id="imageUrlInput"
+             value="<%= isBase64Img ? '' : currentImg %>"
+             placeholder="<%= isBase64Img ? 'มีรูปภาพที่อัปโหลดไว้แล้ว (วางลิงก์ใหม่เฉพาะเมื่อต้องการเปลี่ยน)' : 'https://... หรือ /images/fresh-milk.jpeg' %>">
     </label>
 
     <div class="my-2">
@@ -100,7 +107,9 @@
 <script>
   const fileInput = document.getElementById('imageFileInput');
   const urlInput = document.getElementById('imageUrlInput');
+  const urlHidden = document.getElementById('imageUrlHidden');
   const preview = document.getElementById('imagePreview');
+  const originalBase64 = urlHidden.value.startsWith('data:image/') ? urlHidden.value : '';
 
   fileInput?.addEventListener('change', (e) => {
     const file = e.target.files?.[0];
@@ -112,10 +121,20 @@
   urlInput?.addEventListener('input', () => {
     const val = urlInput.value.trim();
     if (val) {
+      urlHidden.value = val;
       preview.src = val;
       preview.classList.add('is-visible');
-    } else if (!fileInput?.files?.length) {
-      preview.classList.remove('is-visible');
+    } else if (originalBase64) {
+      urlHidden.value = originalBase64;
+      if (!fileInput?.files?.length) {
+        preview.src = originalBase64;
+        preview.classList.add('is-visible');
+      }
+    } else {
+      urlHidden.value = '';
+      if (!fileInput?.files?.length) {
+        preview.classList.remove('is-visible');
+      }
     }
   });
 </script>
