@@ -1,6 +1,4 @@
 const router = require("express").Router();
-const path = require("path");
-const fs = require("fs");
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const multer = require("multer");
@@ -8,24 +6,10 @@ const User = require("../models/User");
 const Product = require("../models/Product");
 const Order = require("../models/Order");
 
-// สร้างโฟลเดอร์ public/images อัตโนมัติหากยังไม่มี
-const uploadDir = path.join(__dirname, "../public/images");
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadDir),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname || ".jpg").toLowerCase();
-    const safeName = Date.now() + "-" + Math.round(Math.random() * 1e6) + ext;
-    cb(null, safeName);
-  },
-});
-
+// เก็บไฟล์ในหน่วยความจำชั่วคราวแล้วแปลงเป็น Base64 บันทึกลง MongoDB ถาวร (ไม่หายเมื่อ Render รีสตาร์ต)
 const upload = multer({
-  storage,
-  limits: { fileSize: 15 * 1024 * 1024 }, // ขยายขนาดไฟล์สูงสุดเป็น 15MB
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 }, // สูงสุด 5MB ต่อรูป
   fileFilter: (req, file, cb) => {
     if (file.mimetype && file.mimetype.startsWith("image/")) {
       cb(null, true);
@@ -86,9 +70,11 @@ function formProduct(body, file) {
     return null;
   }
 
-  // ถ้ามีการอัปโหลดไฟล์ใหม่ ใช้ไฟล์ที่อัปโหลดทันที ไม่อย่างนั้นใช้ค่าจากช่อง URL เดิม
-  const uploadedPath = file ? `/images/${file.filename}` : "";
-  const imageUrl = uploadedPath || (body.imageUrl || "").trim();
+  // ถ้ามีการอัปโหลดไฟล์ใหม่ แปลงเป็น Base64 เก็บลงฐานข้อมูลทันที ไม่อย่างนั้นใช้ค่าจากช่อง URL เดิม
+  const uploadedDataUrl = file
+    ? `data:${file.mimetype};base64,${file.buffer.toString("base64")}`
+    : "";
+  const imageUrl = uploadedDataUrl || (body.imageUrl || "").trim();
 
   return {
     name: body.name.trim(),
