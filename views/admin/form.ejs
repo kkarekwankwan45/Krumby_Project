@@ -6,13 +6,26 @@
   const pageHeading = isEdit ? 'แก้ไขสินค้า' : 'เพิ่มสินค้าใหม่';
   const submitLabel = isEdit ? 'บันทึกข้อมูล' : 'เพิ่มสินค้า';
   const currentImg = product?.imageUrl || '';
-  const previewStyle = currentImg
-    ? 'display:block; max-width: 220px; border-radius: 16px; border: 1px solid rgba(61,37,22,0.12);'
-    : 'display:none; max-width: 220px; border-radius: 16px; border: 1px solid rgba(61,37,22,0.12);';
   const cats = ['บราวนี่', 'เซ็ต', 'คุกกี้', 'เครื่องดื่ม', 'ทั่วไป'];
 %>
 
-<div class="card" style="max-width: 680px; margin: 0 auto;">
+<style>
+  .admin-form-card {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .admin-img-preview {
+    display: none;
+    max-width: 220px;
+    border-radius: 16px;
+    border: 1px solid rgba(61, 37, 22, 0.12);
+  }
+  .admin-img-preview.is-visible {
+    display: block;
+  }
+</style>
+
+<div class="card admin-form-card">
   <a href="/admin/products">← กลับหน้าจัดการเมนู</a>
 
   <h1><%= pageHeading %></h1>
@@ -74,7 +87,10 @@
 
     <div class="my-2">
       <div class="small fw-semibold mb-1" style="color: var(--text-muted);">ตัวอย่างรูปภาพสินค้า</div>
-      <img id="imagePreview" src="<%= currentImg %>" alt="Preview" style="<%= previewStyle %>">
+      <img id="imagePreview"
+           src="<%= currentImg %>"
+           alt="Preview"
+           class="admin-img-preview <%= currentImg ? 'is-visible' : '' %>">
     </div>
 
     <button type="submit" class="btn w-100 mt-3"><%= submitLabel %></button>
@@ -90,16 +106,16 @@
     const file = e.target.files?.[0];
     if (!file) return;
     preview.src = URL.createObjectURL(file);
-    preview.style.display = 'block';
+    preview.classList.add('is-visible');
   });
 
   urlInput?.addEventListener('input', () => {
     const val = urlInput.value.trim();
     if (val) {
       preview.src = val;
-      preview.style.display = 'block';
+      preview.classList.add('is-visible');
     } else if (!fileInput?.files?.length) {
-      preview.style.display = 'none';
+      preview.classList.remove('is-visible');
     }
   });
 </script>
