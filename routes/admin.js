@@ -25,7 +25,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // สูงสุด 5MB
+  limits: { fileSize: 15 * 1024 * 1024 }, // ขยายขนาดไฟล์สูงสุดเป็น 15MB
   fileFilter: (req, file, cb) => {
     if (file.mimetype && file.mimetype.startsWith("image/")) {
       cb(null, true);
@@ -34,6 +34,19 @@ const upload = multer({
     }
   },
 });
+
+// ตัวช่วยดัก Error ของ multer ไม่ให้เด้งหน้า 500
+function handleUpload(req, res, next) {
+  upload.single("imageFile")(req, res, (err) => {
+    if (err) {
+      return res.status(400).render("admin/form", {
+        product: { ...req.body, _id: req.params.id || undefined },
+        error: `อัปโหลดรูปไม่สำเร็จ: ${err.message}`,
+      });
+    }
+    next();
+  });
+}
 
 const FILTER_STATUSES = [
   "pending",
@@ -154,26 +167,25 @@ router.get("/products/new", requireAdmin, (req, res) => {
   res.render("admin/form", { product: null, error: null });
 });
 
-router.post(
-  "/products",
-  requireAdmin,
-  upload.single("imageFile"),
-  async (req, res, next) => {
-    try {
-      const data = formProduct(req.body, req.file);
-      if (!data) {
-        return res.status(400).render("admin/form", {
-          product: req.body,
-          error: "กรุณากรอกชื่อสินค้า ราคา และจำนวนสต็อกให้ถูกต้อง",
-        });
-      }
-      await Product.create(data);
-      res.redirect("/admin");
-    } catch (err) {
-      next(err);
+router.post("/products", requireAdmin, handleUpload, async (req, res) => {
+  try {
+    const data = formProduct(req.body, req.file);
+    if (!data) {
+      return res.status(400).render("admin/form", {
+        product: req.body,
+        error: "กรุณากรอกชื่อสินค้า ราคา และจำนวนสต็อกให้ถูกต้อง",
+      });
     }
-  },
-);
+    await Product.create(data);
+    res.redirect("/admin");
+  } catch (err) {
+    console.error("Create product error:", err);
+    res.status(400).render("admin/form", {
+      product: req.body,
+      error: `บันทึกสินค้าไม่สำเร็จ: ${err.message}`,
+    });
+  }
+});
 
 router.get("/products/:id/edit", requireAdmin, async (req, res, next) => {
   try {
@@ -189,8 +201,8 @@ router.get("/products/:id/edit", requireAdmin, async (req, res, next) => {
 router.post(
   "/products/:id/edit",
   requireAdmin,
-  upload.single("imageFile"),
-  async (req, res, next) => {
+  handleUpload,
+  async (req, res) => {
     try {
       if (!mongoose.isValidObjectId(req.params.id)) return res.sendStatus(404);
       const data = formProduct(req.body, req.file);
@@ -205,7 +217,11 @@ router.post(
       });
       res.redirect("/admin");
     } catch (err) {
-      next(err);
+      console.error("Update product error:", err);
+      res.status(400).render("admin/form", {
+        product: { ...req.body, _id: req.params.id },
+        error: `แก้ไขสินค้าไม่สำเร็จ: ${err.message}`,
+      });
     }
   },
 );
