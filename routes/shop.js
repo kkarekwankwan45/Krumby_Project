@@ -237,6 +237,42 @@ router.post("/cart/add/:id", async (req, res, next) => {
   }
 });
 
+// ปรับเพิ่ม-ลดจำนวนสินค้าในหน้าตะกร้า (+ / -)
+router.post("/cart/update/:id", async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.redirect("/cart");
+    }
+
+    const action = String(req.body?.action || "").trim();
+    const product = await Product.findById(req.params.id).lean();
+    const cart = req.session.cart || {};
+    const pid = String(req.params.id);
+    const currentQty = Number(cart[pid] || 0);
+
+    if (!product || product.stock < 1) {
+      delete cart[pid];
+    } else if (action === "inc") {
+      cart[pid] = Math.min(currentQty + 1, product.stock);
+    } else if (action === "dec") {
+      const nextQty = currentQty - 1;
+      if (nextQty <= 0) {
+        delete cart[pid];
+      } else {
+        cart[pid] = Math.min(nextQty, product.stock);
+      }
+    }
+
+    req.session.cart = cart;
+    req.session.save((err) => {
+      if (err) return next(err);
+      res.redirect("/cart");
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 async function cartDetails(cart) {
   const ids = Object.keys(cart).filter((id) => mongoose.isValidObjectId(id));
   const products = await Product.find({ _id: { $in: ids } });

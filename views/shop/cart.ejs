@@ -64,6 +64,71 @@
   .cart-item-meta {
     color: var(--text-muted);
     font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+
+  /* ปุ่มเพิ่ม-ลดจำนวนสินค้า (- / +) */
+  .cart-qty-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #FAF5EE;
+    border: 1px solid #E5D7C8;
+    border-radius: 999px;
+    padding: 2px 4px;
+  }
+
+  .cart-qty-stepper form {
+    margin: 0;
+    display: inline-flex;
+  }
+
+  .qty-step-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: #FFFFFF;
+    color: var(--choco-deep);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    box-shadow: 0 1px 3px rgba(61, 37, 22, 0.08);
+    transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  }
+
+  .qty-step-btn:hover:not(:disabled) {
+    background: var(--choco-deep);
+    color: #FFFFFF;
+    transform: scale(1.06);
+  }
+
+  .qty-step-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .cart-qty-value {
+    min-width: 22px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.84rem;
+    color: var(--choco-deep);
+  }
+
+  .cart-stock-cap {
+    font-size: 0.72rem;
+    color: var(--muted-rose);
+    font-weight: 600;
   }
 
   .cart-item-subtotal {
@@ -299,8 +364,10 @@
     .cart-page-title { font-size: 1.24rem !important; }
     .cart-item-card { padding: 12px; gap: 10px; border-radius: 16px; align-items: flex-start; }
     .cart-item-thumb { width: 54px; height: 54px; border-radius: 12px; font-size: 1.25rem; }
-    .cart-item-name { font-size: 0.88rem !important; margin-bottom: 2px; }
-    .cart-item-meta { font-size: 0.72rem; }
+    .cart-item-name { font-size: 0.88rem !important; margin-bottom: 3px; }
+    .cart-item-meta { font-size: 0.72rem; gap: 6px 8px; }
+    .qty-step-btn { width: 22px; height: 22px; font-size: 0.86rem; }
+    .cart-qty-value { min-width: 18px; font-size: 0.76rem; }
     .cart-item-subtotal { font-size: 0.88rem; }
     .cart-remove-btn { padding: 3px 10px !important; font-size: 0.7rem !important; }
     .cart-summary-panel { padding: 14px; border-radius: 18px; }
@@ -377,11 +444,14 @@
       const needForCoupon = Math.max(0, 300 - safeSubtotal);
     %>
     <div class="row g-3 g-lg-4 align-items-start mb-4 mb-md-5">
-      <!-- ฝั่งซ้าย: รายการขนมในตะกร้า -->
+      <!-- ฝั่งซ้าย: รายการขนมในตะกร้า (พร้อมปุ่ม - / + ปรับจำนวน) -->
       <div class="col-12 col-lg-7">
         <div class="d-flex flex-column gap-2 gap-sm-3">
           <% items.forEach((item) => { %>
-            <% const pid = String(item.product._id || item.product.id || ''); %>
+            <%
+              const pid = String(item.product._id || item.product.id || '');
+              const atMaxStock = Number(item.quantity || 0) >= Number(item.product.stock || 0);
+            %>
             <div class="cart-item-card">
               <div class="cart-item-thumb">
                 <% if (item.product.imageUrl) { %>
@@ -394,8 +464,29 @@
               <div class="flex-grow-1 min-w-0">
                 <h2 class="cart-item-name"><%= item.product.name %></h2>
                 <div class="cart-item-meta">
-                  ชิ้นละ ฿<%= Number(item.product.price || 0).toLocaleString('th-TH') %> · จำนวน <strong><%= item.quantity %></strong> ชิ้น
+                  <span>ชิ้นละ ฿<%= Number(item.product.price || 0).toLocaleString('th-TH') %></span>
+
+                  <div class="cart-qty-stepper" aria-label="ปรับจำนวนสินค้า">
+                    <form method="post" action="/cart/update/<%= pid %>">
+                      <input type="hidden" name="action" value="dec">
+                      <button type="submit" class="qty-step-btn" title="ลดจำนวน" aria-label="ลดจำนวน">−</button>
+                    </form>
+                    <span class="cart-qty-value"><%= item.quantity %></span>
+                    <form method="post" action="/cart/update/<%= pid %>">
+                      <input type="hidden" name="action" value="inc">
+                      <% if (atMaxStock) { %>
+                        <button type="submit" class="qty-step-btn" title="ครบจำนวนสต็อกแล้ว" aria-label="เพิ่มจำนวน" disabled>+</button>
+                      <% } else { %>
+                        <button type="submit" class="qty-step-btn" title="เพิ่มจำนวน" aria-label="เพิ่มจำนวน">+</button>
+                      <% } %>
+                    </form>
+                  </div>
+
+                  <% if (atMaxStock) { %>
+                    <span class="cart-stock-cap">(สต็อก <%= item.product.stock %> ชิ้น)</span>
+                  <% } %>
                 </div>
+
                 <div class="d-flex d-sm-none justify-content-between align-items-center mt-2">
                   <span class="cart-item-subtotal">
                     ฿<%= (Number(item.product.price || 0) * Number(item.quantity || 0)).toLocaleString('th-TH') %>
@@ -680,7 +771,19 @@
         };
       %>
       <div class="d-flex flex-column gap-3">
-        <% orderHistory.forEach((order) => { %>
+        <% orderHistory.forEach((order) => {
+             const itemsSubtotal = (order.items || []).reduce(
+               (sum, it) => sum + Number(it.unitPrice || 0) * Number(it.quantity || 0),
+               0
+             );
+             const baseSubtotal = Number(order.subtotal || 0) > 0 ? Number(order.subtotal) : itemsSubtotal;
+             const couponDisc = Number(order.discount || 0);
+             const netTotal = Number(order.total || 0);
+             const savedPtsDisc = Number(order.pointsDiscount || order.pointsRedeemed || order.pointsUsed || 0);
+             const inferredPtsDisc = Math.max(0, baseSubtotal - couponDisc - netTotal);
+             const ptsDisc = savedPtsDisc > 0 ? savedPtsDisc : inferredPtsDisc;
+             const ptsUsed = Number(order.pointsRedeemed || order.pointsUsed || ptsDisc);
+        %>
           <div class="history-order-card">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
               <strong style="color: var(--choco-deep); font-size: 0.96rem;">
@@ -711,16 +814,16 @@
                   <strong>฿<%= (Number(it.unitPrice || 0) * Number(it.quantity || 0)).toLocaleString('th-TH') %></strong>
                 </div>
               <% }) %>
-              <% if (order.discount > 0) { %>
+              <% if (couponDisc > 0) { %>
                 <div class="history-item-row" style="color: #2E7D32;">
                   <span>ส่วนลดคูปอง (<%= order.couponCode || 'KRUMBY5' %>)</span>
-                  <strong>−฿<%= Number(order.discount).toLocaleString('th-TH') %></strong>
+                  <strong>−฿<%= couponDisc.toLocaleString('th-TH') %></strong>
                 </div>
               <% } %>
-              <% if (order.pointsDiscount > 0) { %>
+              <% if (ptsDisc > 0) { %>
                 <div class="history-item-row" style="color: #2E7D32;">
-                  <span>ส่วนลดแต้มสมาชิก (<%= Number(order.pointsRedeemed || order.pointsDiscount).toLocaleString('th-TH') %> แต้ม)</span>
-                  <strong>−฿<%= Number(order.pointsDiscount).toLocaleString('th-TH') %></strong>
+                  <span>ส่วนลดแต้มสมาชิก (<%= ptsUsed.toLocaleString('th-TH') %> แต้ม)</span>
+                  <strong>−฿<%= ptsDisc.toLocaleString('th-TH') %></strong>
                 </div>
               <% } %>
             </div>
@@ -728,7 +831,7 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2 mt-2" style="border-top: 1px dashed rgba(61, 37, 22, 0.12);">
               <span class="small" style="color: var(--text-muted);">ยอดสุทธิ</span>
               <strong style="color: #9E4747; font-size: 1.05rem;">
-                ฿<%= Number(order.total || 0).toLocaleString('th-TH') %>
+                ฿<%= netTotal.toLocaleString('th-TH') %>
               </strong>
             </div>
 
