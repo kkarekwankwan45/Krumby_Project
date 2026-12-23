@@ -174,6 +174,11 @@
     border-top: 1px dashed rgba(61, 37, 22, 0.1);
   }
 
+  .order-items-row.is-discount-row {
+    color: #2E7D32;
+    font-weight: 600;
+  }
+
   @media (max-width: 575.98px) {
     .cancel-notify-banner { padding: 12px 14px; border-radius: 15px; }
     .admin-order-card { padding: 14px; border-radius: 16px; }
@@ -278,6 +283,8 @@
       const isCompleted = order.status === 'completed';
       const isCancelled = order.status === 'cancelled';
       const isCustomerConfirmed = Boolean(order.customerConfirmedAt);
+      const ptsUsed = Number(order.pointsRedeemed || order.pointsDiscount || 0);
+      const ptsDisc = Number(order.pointsDiscount || 0);
     %>
     <div class="admin-order-card <%= isPendingCancelReq ? 'is-cancel-alert' : '' %>">
       <!-- หัวการ์ดออเดอร์ -->
@@ -326,6 +333,11 @@
               🎟️ คูปอง <%= order.couponCode || 'KRUMBY5' %> (−฿<%= Number(order.discount).toLocaleString('th-TH') %>)
             </div>
           <% } %>
+          <% if (ptsDisc > 0) { %>
+            <div class="small fw-semibold" style="color: #2E7D32;">
+              🪙 ใช้แต้ม <%= ptsUsed.toLocaleString('th-TH') %> แต้ม (−฿<%= ptsDisc.toLocaleString('th-TH') %>)
+            </div>
+          <% } %>
         </div>
       </div>
 
@@ -339,6 +351,9 @@
             เหตุผล: <strong><%= order.cancelReason || 'ลูกค้าไม่ได้ระบุเหตุผล' %></strong>
             <% if (order.cancelRequestedAt) { %>
               · ส่งคำขอเมื่อ <%= new Date(order.cancelRequestedAt).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) %>
+            <% } %>
+            <% if (ptsUsed > 0) { %>
+              <div class="mt-1">*(เมื่อยืนยันยกเลิก ระบบจะคืน <%= ptsUsed.toLocaleString('th-TH') %> แต้มกลับเข้าบัญชีลูกค้าอัตโนมัติ)*</div>
             <% } %>
           </div>
           <div class="d-flex flex-wrap gap-2">
@@ -356,7 +371,7 @@
         </div>
       <% } %>
 
-      <!-- รายการสินค้าในออเดอร์ -->
+      <!-- รายการสินค้าและส่วนลดในออเดอร์ -->
       <div class="order-items-strip">
         <% (order.items || []).forEach((it) => { %>
           <div class="order-items-row">
@@ -364,6 +379,18 @@
             <strong>฿<%= (Number(it.unitPrice || 0) * Number(it.quantity || 0)).toLocaleString('th-TH') %></strong>
           </div>
         <% }) %>
+        <% if (order.discount > 0) { %>
+          <div class="order-items-row is-discount-row">
+            <span>ส่วนลดคูปอง (<%= order.couponCode || 'KRUMBY5' %>)</span>
+            <strong>−฿<%= Number(order.discount).toLocaleString('th-TH') %></strong>
+          </div>
+        <% } %>
+        <% if (ptsDisc > 0) { %>
+          <div class="order-items-row is-discount-row">
+            <span>ส่วนลดแต้มสมาชิก (<%= ptsUsed.toLocaleString('th-TH') %> แต้ม)</span>
+            <strong>−฿<%= ptsDisc.toLocaleString('th-TH') %></strong>
+          </div>
+        <% } %>
       </div>
 
       <!-- แถบจัดการสถานะ: แอดมินปรับได้เฉพาะ 3 ขั้นแรก (สำเร็จ/ยกเลิกต้องมาจากลูกค้าเท่านั้น) -->
@@ -377,7 +404,7 @@
         </div>
       <% } else if (isCancelled) { %>
         <div class="admin-locked-notice">
-          🔒 รายการนี้ถูกยกเลิกแล้ว ไม่สามารถแก้ไขสถานะได้
+          🔒 รายการนี้ถูกยกเลิกแล้ว<%= ptsUsed > 0 ? ' (คืนสต็อกและคืน ' + ptsUsed.toLocaleString('th-TH') + ' แต้มแล้ว)' : '' %> ไม่สามารถแก้ไขสถานะได้
         </div>
       <% } else { %>
         <form method="post" action="/admin/orders/<%= order._id %>/status">

@@ -61,6 +61,66 @@ function calculateMemberCoupon(subtotal, member, couponCode) {
   };
 }
 
+// คำนวณแต้มสะสมคงเหลือของสมาชิก (ทุก ฿100 = 1 แต้ม หักแต้มที่เคยใช้ ไม่นับออเดอร์ cancelled)
+async function getMemberPointsBalance(member) {
+  if (!member?._id) return 0;
+
+  const conditions = [{ customer: member._id }];
+  if (member.savedPhone) {
+    conditions.push({ phone: member.savedPhone });
+  }
+
+  const memberOrders = await Order.find({
+    $or: conditions,
+    status: { $ne: "cancelled" },
+  })
+    .select("total pointsRedeemed")
+    .lean();
+
+  const totalSpent = memberOrders.reduce(
+    (sum, o) => sum + Number(o.total || 0),
+    0,
+  );
+  const earnedPoints = Math.floor(totalSpent / 100);
+  const usedPoints = memberOrders.reduce(
+    (sum, o) => sum + Number(o.pointsRedeemed || 0),
+    0,
+  );
+
+  return Math.max(0, earnedPoints - usedPoints);
+}
+
+// คำนวณส่วนลดจากแต้มสมาชิก (1 แต้ม = 1 บาท)
+function calculatePointsRedemption(
+  afterCouponTotal,
+  member,
+  availablePoints,
+  requestedPoints,
+) {
+  const baseTotal = Math.max(0, Number(afterCouponTotal || 0));
+  if (!member) {
+    return {
+      redeemed: 0,
+      discount: 0,
+      maxUsable: 0,
+      finalTotal: baseTotal,
+    };
+  }
+
+  const safeAvailable = Math.max(0, Math.floor(Number(availablePoints || 0)));
+  const maxUsable = Math.min(safeAvailable, Math.floor(baseTotal));
+  const cleanRequest = Math.max(0, Math.floor(Number(requestedPoints || 0)));
+  const redeemed = Math.min(cleanRequest, maxUsable);
+  const discount = redeemed; // 1 แต้ม = 1 บาท
+
+  return {
+    redeemed,
+    discount,
+    maxUsable,
+    finalTotal: Math.max(0, baseTotal - discount),
+  };
+}
+
 // ป้องกัน Open Redirect ให้เด้งกลับได้เฉพาะ path ภายในเว็บ
 function safeRedirectPath(rawPath, fallback = "/profile") {
   const path = String(rawPath || "").trim();
@@ -248,11 +308,24 @@ router.get("/cart", async (req, res, next) => {
       member,
       req.session.couponCode,
     );
+    const availablePoints = await getMemberPointsBalance(member);
+    const pointsState = calculatePointsRedemption(
+      couponState.finalTotal,
+      member,
+      availablePoints,
+      req.session.redeemPoints,
+    );
+    req.session.redeemPoints = pointsState.redeemed;
+
     const couponMessage = req.session.couponMessage || "";
+    const pointsMessage = req.session.pointsMessage || "";
+    const pointsError = req.session.pointsError || "";
     const orderNotice = req.session.orderNotice || "";
     const hasCouponAttempt = Boolean(req.session.couponCode);
 
     req.session.couponMessage = "";
+    req.session.pointsMessage = "";
+    req.session.pointsError = "";
     req.session.orderNotice = "";
 
     req.session.save((err) => {
@@ -261,11 +334,18 @@ router.get("/cart", async (req, res, next) => {
         items,
         subtotal,
         discount: couponState.discount,
-        total: couponState.finalTotal,
+        afterCouponTotal: couponState.finalTotal,
+        availablePoints,
+        maxRedeemablePoints: pointsState.maxUsable,
+        pointsRedeemed: pointsState.redeemed,
+        pointsDiscount: pointsState.discount,
+        total: pointsState.finalTotal,
         couponCode: couponState.applied ? couponState.code : "",
         couponError:
           hasCouponAttempt && !couponState.applied ? couponState.error : "",
         couponMessage,
+        pointsMessage,
+        pointsError,
         orderNotice,
         error: null,
         member,
@@ -309,6 +389,73 @@ router.post("/cart/coupon/remove", (req, res, next) => {
   });
 });
 
+// กดใช้แต้มสมาชิกเป็นส่วนลดในตะกร้า (1 แต้ม = 1 บาท)
+router.post("/cart/points/apply", async (req, res, next) => {
+  try {
+    const isMember = Boolean(
+      req.session.customer?.id &&
+      mongoose.isValidObjectId(req.session.customer.id),
+    );
+    if (!isMember) {
+      return res.redirect("/login");
+    }
+
+    const member = await Customer.findById(req.session.customer.id).lean();
+    const { total: subtotal } = await cartDetails(req.session.cart || {});
+    const couponState = calculateMemberCoupon(
+      subtotal,
+      member,
+      req.session.couponCode,
+    );
+    const availablePoints = await getMemberPointsBalance(member);
+
+    const rawInput = Number(req.body?.points || 0);
+    const requested =
+      Number.isFinite(rawInput) && rawInput > 0 ? Math.floor(rawInput) : 0;
+
+    const pointsState = calculatePointsRedemption(
+      couponState.finalTotal,
+      member,
+      availablePoints,
+      requested,
+    );
+
+    req.session.redeemPoints = pointsState.redeemed;
+
+    if (requested === 0) {
+      req.session.pointsMessage = "ยกเลิกการใช้แต้มแล้ว";
+      req.session.pointsError = "";
+    } else if (availablePoints <= 0) {
+      req.session.pointsError = "ยังไม่มีแต้มสะสมสำหรับใช้เป็นส่วนลด";
+      req.session.pointsMessage = "";
+    } else if (pointsState.redeemed < requested) {
+      req.session.pointsMessage = `ปรับเป็นใช้สูงสุด ${pointsState.redeemed.toLocaleString("th-TH")} แต้ม (ลด ฿${pointsState.discount.toLocaleString("th-TH")})`;
+      req.session.pointsError = "";
+    } else {
+      req.session.pointsMessage = `ใช้ ${pointsState.redeemed.toLocaleString("th-TH")} แต้ม ลด ฿${pointsState.discount.toLocaleString("th-TH")} แล้ว`;
+      req.session.pointsError = "";
+    }
+
+    req.session.save((err) => {
+      if (err) return next(err);
+      res.redirect("/cart");
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ยกเลิกการใช้แต้มในตะกร้า
+router.post("/cart/points/remove", (req, res, next) => {
+  req.session.redeemPoints = 0;
+  req.session.pointsMessage = "ยกเลิกการใช้แต้มแล้ว";
+  req.session.pointsError = "";
+  req.session.save((err) => {
+    if (err) return next(err);
+    res.redirect("/cart");
+  });
+});
+
 router.post("/cart/remove/:id", (req, res, next) => {
   if (req.session.cart) delete req.session.cart[req.params.id];
   req.session.save((err) => {
@@ -337,6 +484,13 @@ router.post("/checkout", async (req, res, next) => {
       member,
       req.session.couponCode,
     );
+    const availablePoints = await getMemberPointsBalance(member);
+    const pointsState = calculatePointsRedemption(
+      couponState.finalTotal,
+      member,
+      availablePoints,
+      req.session.redeemPoints,
+    );
 
     if (
       !customerName ||
@@ -349,13 +503,20 @@ router.post("/checkout", async (req, res, next) => {
         items,
         subtotal,
         discount: couponState.discount,
-        total: couponState.finalTotal,
+        afterCouponTotal: couponState.finalTotal,
+        availablePoints,
+        maxRedeemablePoints: pointsState.maxUsable,
+        pointsRedeemed: pointsState.redeemed,
+        pointsDiscount: pointsState.discount,
+        total: pointsState.finalTotal,
         couponCode: couponState.applied ? couponState.code : "",
         couponError:
           req.session.couponCode && !couponState.applied
             ? couponState.error
             : "",
         couponMessage: "",
+        pointsMessage: "",
+        pointsError: "",
         orderNotice: "",
         error:
           "กรุณากรอกชื่อ เบอร์โทร ที่อยู่ รหัสไปรษณีย์ 5 หลัก และเลือกสินค้าให้ครบถ้วน",
@@ -372,7 +533,6 @@ router.post("/checkout", async (req, res, next) => {
         { $inc: { stock: -item.quantity } },
       );
       if (!result.modifiedCount) {
-        // คืนสต็อกรายการที่ตัดไปแล้วหากมีรายการถัดไปสต็อกไม่พอ
         for (const doneItem of deductedItems) {
           await Product.updateOne(
             { _id: doneItem.product._id },
@@ -395,7 +555,9 @@ router.post("/checkout", async (req, res, next) => {
       subtotal,
       discount: couponState.discount,
       couponCode: couponState.applied ? couponState.code : "",
-      total: couponState.finalTotal,
+      pointsRedeemed: pointsState.redeemed,
+      pointsDiscount: pointsState.discount,
+      total: pointsState.finalTotal,
       items: items.map((i) => ({
         product: i.product._id,
         name: i.product.name,
@@ -404,7 +566,6 @@ router.post("/checkout", async (req, res, next) => {
       })),
     });
 
-    // บันทึกเบอร์โทรและที่อยู่ล่าสุดลงในโปรไฟล์สมาชิกให้อัตโนมัติ
     if (memberId) {
       await Customer.findByIdAndUpdate(memberId, {
         $set: {
@@ -422,6 +583,7 @@ router.post("/checkout", async (req, res, next) => {
 
     req.session.cart = {};
     req.session.couponCode = "";
+    req.session.redeemPoints = 0;
     req.session.save((err) => {
       if (err) return next(err);
       res.render("shop/success", { order });

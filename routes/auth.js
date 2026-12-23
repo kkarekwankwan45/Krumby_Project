@@ -163,7 +163,6 @@ router.get("/auth/line/callback", async (req, res, next) => {
     });
     const profile = await profileRes.json();
 
-    // ดึงอีเมลจาก id_token (ถ้าผู้ใช้กดอนุญาตสิทธิ์อีเมลใน LINE)
     let lineEmail = "";
     if (tokenData.id_token) {
       try {
@@ -202,10 +201,11 @@ router.get("/auth/line/callback", async (req, res, next) => {
   }
 });
 
-// ออกจากระบบสมาชิก (ล้างสิทธิ์คูปองสมาชิกใน Session ด้วย)
+// ออกจากระบบสมาชิก (ล้างสิทธิ์คูปองและแต้มที่ใช้ค้างไว้ใน Session ด้วย)
 router.post("/logout", (req, res, next) => {
   delete req.session.customer;
   delete req.session.couponCode;
+  delete req.session.redeemPoints;
   req.session.save((err) => {
     if (err) return next(err);
     res.redirect("/");
@@ -232,13 +232,19 @@ router.get("/profile", async (req, res, next) => {
       .sort({ createdAt: -1 })
       .lean();
 
-    // คำนวณแต้มสะสมจาก order.total: ทุกยอดซื้อ 100 บาท = 1 แต้ม (ไม่นับออเดอร์ cancelled)
-    const totalSpent = orders
-      .filter((o) => o.status !== "cancelled")
-      .reduce((sum, o) => sum + Number(o.total || 0), 0);
-    const points = Math.floor(totalSpent / 100);
+    // แต้มคงเหลือ = แต้มที่สะสมได้ (ทุก ฿100 = 1 แต้ม) ลบ แต้มที่ใช้ไปแล้ว (ไม่นับออเดอร์ cancelled)
+    const activeOrders = orders.filter((o) => o.status !== "cancelled");
+    const totalSpent = activeOrders.reduce(
+      (sum, o) => sum + Number(o.total || 0),
+      0,
+    );
+    const earnedPoints = Math.floor(totalSpent / 100);
+    const usedPoints = activeOrders.reduce(
+      (sum, o) => sum + Number(o.pointsRedeemed || 0),
+      0,
+    );
+    const points = Math.max(0, earnedPoints - usedPoints);
 
-    // ดึงข้อความแจ้งเตือนจากการส่งคำขอยกเลิก / ยืนยันรับสินค้า มาแสดงแล้วล้างออก
     const orderNotice = req.session.orderNotice || "";
     if (orderNotice) {
       delete req.session.orderNotice;

@@ -107,6 +107,13 @@
     padding: 12px 14px;
   }
 
+  .points-redeem-box {
+    background: #FFFFFF;
+    border: 1.5px dashed #D9C3A9;
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+
   .btn-coupon-use {
     background: var(--muted-rose) !important;
     color: #FFFFFF !important;
@@ -121,12 +128,42 @@
     transform: none !important;
   }
 
+  .btn-points-max {
+    background: #FAF5EE !important;
+    color: var(--choco-deep) !important;
+    border: 1px solid #DFCFC0 !important;
+    padding: 6px 12px !important;
+    font-size: 0.75rem !important;
+    white-space: nowrap;
+  }
+
+  .btn-points-max:hover:not(:disabled) {
+    background: #EFE4D6 !important;
+    color: var(--choco-deep) !important;
+  }
+
   .btn-coupon-remove {
     background: #FDECEA !important;
     color: #B71C1C !important;
     padding: 4px 12px !important;
     font-size: 0.75rem !important;
     white-space: nowrap;
+  }
+
+  .points-input-field {
+    padding: 6px 13px !important;
+    font-size: 0.84rem !important;
+    border-radius: 999px !important;
+  }
+
+  .points-calc-strip {
+    background: #F4F9F4;
+    border: 1px solid #D5EBD7;
+    border-radius: 12px;
+    padding: 8px 11px;
+    margin-top: 8px;
+    font-size: 0.78rem;
+    color: #246628;
   }
 
   .shipping-bar-track {
@@ -267,7 +304,8 @@
     .cart-item-subtotal { font-size: 0.88rem; }
     .cart-remove-btn { padding: 3px 10px !important; font-size: 0.7rem !important; }
     .cart-summary-panel { padding: 14px; border-radius: 18px; }
-    .cart-info-box, .coupon-apply-box { padding: 10px 12px; border-radius: 13px; font-size: 0.76rem; }
+    .cart-info-box, .coupon-apply-box, .points-redeem-box { padding: 10px 12px; border-radius: 13px; font-size: 0.76rem; }
+    .points-calc-strip { font-size: 0.72rem; padding: 7px 10px; }
     .checkout-form-card { padding: 14px; border-radius: 16px; }
     .checkout-form-card .form-label { font-size: 0.74rem; margin-bottom: 4px; }
     .history-search-form { max-width: 100%; }
@@ -282,10 +320,17 @@
 <%
   const safeSubtotal = typeof subtotal !== 'undefined' ? Number(subtotal) : Number(total || 0);
   const safeDiscount = typeof discount !== 'undefined' ? Number(discount) : 0;
-  const safeFinalTotal = typeof total !== 'undefined' ? Number(total) : Math.max(0, safeSubtotal - safeDiscount);
+  const safeAfterCoupon = typeof afterCouponTotal !== 'undefined' ? Number(afterCouponTotal) : Math.max(0, safeSubtotal - safeDiscount);
+  const safeAvailablePoints = typeof availablePoints !== 'undefined' ? Number(availablePoints) : 0;
+  const safeMaxPoints = typeof maxRedeemablePoints !== 'undefined' ? Number(maxRedeemablePoints) : Math.min(safeAvailablePoints, Math.floor(safeAfterCoupon));
+  const safePointsRedeemed = typeof pointsRedeemed !== 'undefined' ? Number(pointsRedeemed) : 0;
+  const safePointsDiscount = typeof pointsDiscount !== 'undefined' ? Number(pointsDiscount) : safePointsRedeemed;
+  const safeFinalTotal = typeof total !== 'undefined' ? Number(total) : Math.max(0, safeAfterCoupon - safePointsDiscount);
   const appliedCoupon = typeof couponCode !== 'undefined' ? couponCode : '';
   const safeCouponErr = typeof couponError !== 'undefined' ? couponError : '';
   const safeCouponMsg = typeof couponMessage !== 'undefined' ? couponMessage : '';
+  const safePointsErr = typeof pointsError !== 'undefined' ? pointsError : '';
+  const safePointsMsg = typeof pointsMessage !== 'undefined' ? pointsMessage : '';
   const safeOrderNotice = typeof orderNotice !== 'undefined' ? orderNotice : '';
   const cancelRedirectUrl = member
     ? '/profile?tab=orders#tab-orders'
@@ -374,7 +419,7 @@
         </div>
       </div>
 
-      <!-- ฝั่งขวา: สรุปยอด + คูปองส่วนลด + ฟอร์มยืนยันสั่งซื้อ -->
+      <!-- ฝั่งขวา: สรุปยอด + คูปองส่วนลด + ใช้แต้มสมาชิก + ฟอร์มยืนยันสั่งซื้อ -->
       <div class="col-12 col-lg-5">
         <div class="cart-summary-panel">
           <div class="mb-3">
@@ -387,6 +432,13 @@
               <div class="d-flex justify-content-between align-items-center small mb-1 fw-semibold" style="color: #2E7D32;">
                 <span>ส่วนลดคูปอง (<%= appliedCoupon %>)</span>
                 <span>−฿<%= safeDiscount.toLocaleString('th-TH') %></span>
+              </div>
+            <% } %>
+
+            <% if (safePointsDiscount > 0) { %>
+              <div class="d-flex justify-content-between align-items-center small mb-1 fw-semibold" style="color: #2E7D32;">
+                <span>ส่วนลดแต้มสมาชิก (<%= safePointsRedeemed.toLocaleString('th-TH') %> แต้ม)</span>
+                <span>−฿<%= safePointsDiscount.toLocaleString('th-TH') %></span>
               </div>
             <% } %>
 
@@ -442,6 +494,70 @@
               <div class="small mt-1 fw-semibold" style="color: #B71C1C;">⚠ <%= safeCouponErr %></div>
             <% } else if (safeCouponMsg && !appliedCoupon) { %>
               <div class="small mt-1" style="color: var(--text-muted);"><%= safeCouponMsg %></div>
+            <% } %>
+          </div>
+
+          <!-- กล่องใช้แต้มสมาชิกเป็นส่วนลด (1 แต้ม = 1 บาท) -->
+          <div class="points-redeem-box mb-2"
+               id="pointsCalcBox"
+               data-after-coupon="<%= safeAfterCoupon %>"
+               data-max-points="<%= safeMaxPoints %>">
+            <% if (!member) { %>
+              <div class="d-flex justify-content-between align-items-center gap-2">
+                <span>🪙 สมาชิกใช้แต้มลดได้ 1 แต้ม = ฿1</span>
+                <a href="/login" class="small fw-semibold text-decoration-none" style="color: var(--muted-rose); white-space: nowrap;">เข้าสู่ระบบ →</a>
+              </div>
+            <% } else { %>
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                  <div class="fw-bold" style="color: var(--choco-deep);">🪙 ใช้แต้มเป็นส่วนลด (1 แต้ม = ฿1)</div>
+                  <div class="small" style="color: var(--text-muted);">
+                    แต้มคงเหลือ: <strong><%= safeAvailablePoints.toLocaleString('th-TH') %></strong> แต้ม
+                    · ใช้ได้สูงสุด: <strong><%= safeMaxPoints.toLocaleString('th-TH') %></strong> แต้ม
+                  </div>
+                </div>
+                <% if (safePointsRedeemed > 0) { %>
+                  <form method="post" action="/cart/points/remove" class="m-0">
+                    <button type="submit" class="btn btn-coupon-remove">ยกเลิกแต้ม</button>
+                  </form>
+                <% } %>
+              </div>
+
+              <form method="post" action="/cart/points/apply" class="d-flex gap-2 align-items-center">
+                <input type="number"
+                       id="redeemPointsInput"
+                       name="points"
+                       min="0"
+                       max="<%= safeMaxPoints %>"
+                       step="1"
+                       value="<%= safePointsRedeemed > 0 ? safePointsRedeemed : '' %>"
+                       placeholder="ใส่จำนวนแต้ม..."
+                       class="points-input-field"
+                       <% if (safeMaxPoints <= 0) { %>disabled<% } %>>
+                <% if (safeMaxPoints <= 0) { %>
+                  <button type="button" id="useMaxPointsBtn" class="btn btn-points-max" disabled>ใช้สูงสุด</button>
+                  <button type="submit" class="btn btn-coupon-use" disabled>ใช้แต้ม</button>
+                <% } else { %>
+                  <button type="button" id="useMaxPointsBtn" class="btn btn-points-max">ใช้สูงสุด</button>
+                  <button type="submit" class="btn btn-coupon-use">ใช้แต้ม</button>
+                <% } %>
+              </form>
+
+              <div class="points-calc-strip">
+                <div>
+                  คำนวณส่วนลด: <strong><span id="pointsCalcPts"><%= safePointsRedeemed.toLocaleString('th-TH') %></span> แต้ม = −฿<span id="pointsCalcDisc"><%= safePointsDiscount.toLocaleString('th-TH') %></span></strong>
+                </div>
+                <div>
+                  ยอดชำระหลังหักแต้ม: <strong>฿<span id="pointsCalcFinal"><%= safeFinalTotal.toLocaleString('th-TH') %></span></strong>
+                  <span style="color: var(--text-muted);">(ได้รับ +<span id="pointsCalcEarn"><%= earnedPoints %></span> แต้ม)</span>
+                </div>
+              </div>
+
+              <% if (safePointsErr) { %>
+                <div class="small mt-1 fw-semibold" style="color: #B71C1C;">⚠ <%= safePointsErr %></div>
+              <% } else if (safePointsMsg) { %>
+                <div class="small mt-1 fw-semibold" style="color: #2E7D32;">✓ <%= safePointsMsg %></div>
+              <% } %>
             <% } %>
           </div>
 
@@ -601,6 +717,12 @@
                   <strong>−฿<%= Number(order.discount).toLocaleString('th-TH') %></strong>
                 </div>
               <% } %>
+              <% if (order.pointsDiscount > 0) { %>
+                <div class="history-item-row" style="color: #2E7D32;">
+                  <span>ส่วนลดแต้มสมาชิก (<%= Number(order.pointsRedeemed || order.pointsDiscount).toLocaleString('th-TH') %> แต้ม)</span>
+                  <strong>−฿<%= Number(order.pointsDiscount).toLocaleString('th-TH') %></strong>
+                </div>
+              <% } %>
             </div>
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2 mt-2" style="border-top: 1px dashed rgba(61, 37, 22, 0.12);">
@@ -653,6 +775,41 @@
   document.querySelectorAll('.shipping-bar-fill[data-progress]').forEach((el) => {
     el.style.width = el.getAttribute('data-progress') + '%';
   });
+
+  // คำนวณส่วนลดจากแต้ม (1 แต้ม = 1 บาท) แบบสดทันทีที่ลูกค้ากรอกหรือกดใช้สูงสุด
+  (function () {
+    const box = document.getElementById('pointsCalcBox');
+    const input = document.getElementById('redeemPointsInput');
+    const maxBtn = document.getElementById('useMaxPointsBtn');
+    const ptsEl = document.getElementById('pointsCalcPts');
+    const discEl = document.getElementById('pointsCalcDisc');
+    const finalEl = document.getElementById('pointsCalcFinal');
+    const earnEl = document.getElementById('pointsCalcEarn');
+    if (!box || !input || !ptsEl || !discEl || !finalEl || !earnEl) return;
+
+    const afterCoupon = Number(box.getAttribute('data-after-coupon') || 0);
+    const maxPoints = Number(box.getAttribute('data-max-points') || 0);
+
+    function updatePreview() {
+      let pts = Math.floor(Number(input.value || 0));
+      if (!Number.isFinite(pts) || pts < 0) pts = 0;
+      if (pts > maxPoints) pts = maxPoints;
+
+      const finalTotal = Math.max(0, afterCoupon - pts);
+      ptsEl.textContent = pts.toLocaleString('th-TH');
+      discEl.textContent = pts.toLocaleString('th-TH');
+      finalEl.textContent = finalTotal.toLocaleString('th-TH');
+      earnEl.textContent = Math.floor(finalTotal / 100).toLocaleString('th-TH');
+    }
+
+    input.addEventListener('input', updatePreview);
+    if (maxBtn) {
+      maxBtn.addEventListener('click', () => {
+        input.value = maxPoints;
+        updatePreview();
+      });
+    }
+  })();
 
   if (window.location.hash === '#history') {
     const historyEl = document.getElementById('history');

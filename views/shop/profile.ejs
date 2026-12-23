@@ -362,13 +362,20 @@
           <div class="col-12 col-md-5 points-divider ps-md-4 pt-md-3">
             <p class="mb-1 small fw-semibold" style="color: #8A7260; font-size: 0.76rem;">แต้มสะสมของคุณ</p>
             <div class="d-flex align-items-baseline gap-2 mb-1">
-              <span class="points-number-serif"><%= points %></span>
-              <span class="fw-semibold" style="color: #3D2516; font-size: 0.84rem;">แต้ม</span>
+              <span class="points-number-serif"><%= points.toLocaleString('th-TH') %></span>
+              <span class="fw-semibold" style="color: #3D2516; font-size: 0.84rem;">แต้ม (= ฿<%= points.toLocaleString('th-TH') %>)</span>
             </div>
-            <p class="mb-2 small" style="color: #8A7260; font-size: 0.74rem;">ทุกยอดซื้อ ฿100 = 1 แต้ม</p>
-            <a href="/#menu" class="small fw-semibold text-decoration-none" style="color: #9E5869; border-bottom: 1.5px solid #9E5869; padding-bottom: 2px; font-size: 0.78rem;">
-              เลือกซื้อขนมสะสมแต้ม →
-            </a>
+            <p class="mb-2 small" style="color: #8A7260; font-size: 0.74rem;">ทุกยอดซื้อ ฿100 = 1 แต้ม · ใช้ลดในตะกร้า 1 แต้ม = ฿1</p>
+            <div class="d-flex flex-wrap gap-3">
+              <a href="/#menu" class="small fw-semibold text-decoration-none" style="color: #9E5869; border-bottom: 1.5px solid #9E5869; padding-bottom: 2px; font-size: 0.78rem;">
+                เลือกซื้อขนมสะสมแต้ม →
+              </a>
+              <% if (points > 0) { %>
+                <a href="/cart" class="small fw-semibold text-decoration-none" style="color: #2E7D32; border-bottom: 1.5px solid #2E7D32; padding-bottom: 2px; font-size: 0.78rem;">
+                  ใช้แต้มในตะกร้า →
+                </a>
+              <% } %>
+            </div>
           </div>
         </div>
       </div>
@@ -510,8 +517,14 @@
               </ul>
 
               <% if (order.discount > 0) { %>
-                <div class="small mb-2 fw-semibold" style="color: #2E7D32;">
+                <div class="small mb-1 fw-semibold" style="color: #2E7D32;">
                   🎟️ ใช้คูปอง <%= order.couponCode || 'KRUMBY5' %> · ส่วนลด −฿<%= Number(order.discount).toLocaleString('th-TH') %>
+                </div>
+              <% } %>
+
+              <% if (order.pointsDiscount > 0) { %>
+                <div class="small mb-2 fw-semibold" style="color: #2E7D32;">
+                  🪙 ใช้แต้มสะสม <%= Number(order.pointsRedeemed || order.pointsDiscount).toLocaleString('th-TH') %> แต้ม · ส่วนลด −฿<%= Number(order.pointsDiscount).toLocaleString('th-TH') %>
                 </div>
               <% } %>
 
@@ -525,7 +538,7 @@
               <div class="d-flex justify-content-between align-items-center pt-2 mt-2" style="border-top: 1px dashed #EFE3D6;">
                 <span style="color: #8A7260; font-size: 0.74rem;">
                   <% if (order.status === 'cancelled') { %>
-                    0 แต้ม (ยกเลิกแล้ว)
+                    0 แต้ม (ยกเลิกแล้ว<%= order.pointsRedeemed > 0 ? ' · คืน ' + order.pointsRedeemed + ' แต้มแล้ว' : '' %>)
                   <% } else { %>
                     ได้รับ +<%= Math.floor(Number(order.total || 0) / 100) %> แต้ม
                   <% } %>
