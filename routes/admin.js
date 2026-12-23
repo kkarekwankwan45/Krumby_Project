@@ -1,11 +1,40 @@
 const router = require("express").Router();
+const path = require("path");
+const fs = require("fs");
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
+const multer = require("multer");
 const User = require("../models/User");
 const Product = require("../models/Product");
 const Order = require("../models/Order");
 
-// สถานะที่ใช้กรองดูรายการได้ (รวมปุ่มแจ้งเตือนคำขอยกเลิก)
+// สร้างโฟลเดอร์ public/images อัตโนมัติหากยังไม่มี
+const uploadDir = path.join(__dirname, "../public/images");
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, uploadDir),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname || ".jpg").toLowerCase();
+    const safeName = Date.now() + "-" + Math.round(Math.random() * 1e6) + ext;
+    cb(null, safeName);
+  },
+});
+
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 }, // สูงสุด 5MB
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype && file.mimetype.startsWith("image/")) {
+      cb(null, true);
+    } else {
+      cb(new Error("อนุญาตเฉพาะไฟล์รูปภาพเท่านั้น"));
+    }
+  },
+});
+
 const FILTER_STATUSES = [
   "pending",
   "preparing",
@@ -15,7 +44,6 @@ const FILTER_STATUSES = [
   "cancelled",
 ];
 
-// สถานะที่แอดมินเลือกปรับเองได้เท่านั้น (สำเร็จและยกเลิกต้องมาจากคำขอของลูกค้า)
 const MANUAL_STATUSES = ["pending", "preparing", "shipped"];
 
 async function requireAdmin(req, res, next) {
@@ -32,7 +60,7 @@ async function requireAdmin(req, res, next) {
   next();
 }
 
-function formProduct(body) {
+function formProduct(body, file) {
   const price = Number(body.price);
   const stock = Number(body.stock);
   if (
@@ -44,17 +72,21 @@ function formProduct(body) {
   ) {
     return null;
   }
+
+  // ถ้ามีการอัปโหลดไฟล์ใหม่ ใช้ไฟล์ที่อัปโหลดทันที ไม่อย่างนั้นใช้ค่าจากช่อง URL เดิม
+  const uploadedPath = file ? `/images/${file.filename}` : "";
+  const imageUrl = uploadedPath || (body.imageUrl || "").trim();
+
   return {
     name: body.name.trim(),
     description: (body.description || "").trim(),
     category: (body.category || "ทั่วไป").trim(),
     price,
     stock,
-    imageUrl: (body.imageUrl || "").trim(),
+    imageUrl,
   };
 }
 
-// คืนสต็อกสินค้ากลับเข้าร้านเมื่อแอดมินอนุมัติคำขอยกเลิกของลูกค้า
 async function restockOrderItems(order) {
   for (const item of order.items || []) {
     const productId = item.product;
@@ -67,7 +99,6 @@ async function restockOrderItems(order) {
   }
 }
 
-// หน้าเข้าสู่ระบบ Admin
 router.get("/login", (req, res) => {
   if (req.session?.isAdmin) return res.redirect("/admin");
   res.render("admin/login", { error: null });
@@ -101,7 +132,6 @@ router.post("/logout", requireAdmin, (req, res) => {
   req.session.destroy(() => res.redirect("/"));
 });
 
-// หน้าจัดการหลัก
 router.get(
   ["/", "/dashboard", "/products"],
   requireAdmin,
@@ -120,28 +150,31 @@ router.get(
   },
 );
 
-// ฟอร์มเพิ่มสินค้าใหม่
 router.get("/products/new", requireAdmin, (req, res) => {
   res.render("admin/form", { product: null, error: null });
 });
 
-router.post("/products", requireAdmin, async (req, res, next) => {
-  try {
-    const data = formProduct(req.body);
-    if (!data) {
-      return res.status(400).render("admin/form", {
-        product: req.body,
-        error: "กรุณากรอกชื่อสินค้า ราคา และจำนวนสต็อกให้ถูกต้อง",
-      });
+router.post(
+  "/products",
+  requireAdmin,
+  upload.single("imageFile"),
+  async (req, res, next) => {
+    try {
+      const data = formProduct(req.body, req.file);
+      if (!data) {
+        return res.status(400).render("admin/form", {
+          product: req.body,
+          error: "กรุณากรอกชื่อสินค้า ราคา และจำนวนสต็อกให้ถูกต้อง",
+        });
+      }
+      await Product.create(data);
+      res.redirect("/admin");
+    } catch (err) {
+      next(err);
     }
-    await Product.create(data);
-    res.redirect("/admin");
-  } catch (err) {
-    next(err);
-  }
-});
+  },
+);
 
-// ฟอร์มแก้ไขสินค้า
 router.get("/products/:id/edit", requireAdmin, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.sendStatus(404);
@@ -153,26 +186,30 @@ router.get("/products/:id/edit", requireAdmin, async (req, res, next) => {
   }
 });
 
-router.post("/products/:id/edit", requireAdmin, async (req, res, next) => {
-  try {
-    if (!mongoose.isValidObjectId(req.params.id)) return res.sendStatus(404);
-    const data = formProduct(req.body);
-    if (!data) {
-      return res.status(400).render("admin/form", {
-        product: { ...req.body, _id: req.params.id },
-        error: "ข้อมูลสินค้าไม่ถูกต้อง กรุณาตรวจสอบราคาและจำนวนสต็อก",
+router.post(
+  "/products/:id/edit",
+  requireAdmin,
+  upload.single("imageFile"),
+  async (req, res, next) => {
+    try {
+      if (!mongoose.isValidObjectId(req.params.id)) return res.sendStatus(404);
+      const data = formProduct(req.body, req.file);
+      if (!data) {
+        return res.status(400).render("admin/form", {
+          product: { ...req.body, _id: req.params.id },
+          error: "ข้อมูลสินค้าไม่ถูกต้อง กรุณาตรวจสอบราคาและจำนวนสต็อก",
+        });
+      }
+      await Product.findByIdAndUpdate(req.params.id, data, {
+        runValidators: true,
       });
+      res.redirect("/admin");
+    } catch (err) {
+      next(err);
     }
-    await Product.findByIdAndUpdate(req.params.id, data, {
-      runValidators: true,
-    });
-    res.redirect("/admin");
-  } catch (err) {
-    next(err);
-  }
-});
+  },
+);
 
-// ลบสินค้า
 router.post("/products/:id/delete", requireAdmin, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.sendStatus(404);
@@ -183,7 +220,6 @@ router.post("/products/:id/delete", requireAdmin, async (req, res, next) => {
   }
 });
 
-// หน้าจัดการคำสั่งซื้อทั้งหมด
 router.get("/orders", requireAdmin, async (req, res, next) => {
   try {
     const activeStatus = FILTER_STATUSES.includes(req.query.status)
@@ -216,7 +252,6 @@ router.get("/orders", requireAdmin, async (req, res, next) => {
   }
 });
 
-// แอดมินกดยืนยันคำขอยกเลิกออเดอร์ที่ลูกค้าส่งเข้ามา + คืนสต็อกอัตโนมัติ
 router.post(
   "/orders/:id/cancel-approve",
   requireAdmin,
@@ -238,7 +273,6 @@ router.post(
   },
 );
 
-// แอดมินปฏิเสธคำขอยกเลิก (คืนสถานะกลับเป็นก่อนหน้าที่ลูกค้าส่งคำขอ)
 router.post(
   "/orders/:id/cancel-reject",
   requireAdmin,
@@ -263,7 +297,6 @@ router.post(
   },
 );
 
-// อัปเดตสถานะจัดส่ง (อนุญาตเฉพาะ pending / preparing / shipped และล็อกออเดอร์ที่ปิดหรือมีคำขอลูกค้าแล้ว)
 router.post("/orders/:id/status", requireAdmin, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.sendStatus(404);
