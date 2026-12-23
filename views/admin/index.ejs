@@ -4,14 +4,12 @@
   .admin-prod-thumb {
     width: 56px;
     height: 56px;
-    object-fit: cover;
-    border-radius: 10px;
+    object-fit: cover !important;
+    object-position: center;
+    border-radius: 12px;
     background: #EAE0D5;
+    padding: 0 !important;
     display: block;
-  }
-  .admin-prod-thumb.is-drink {
-    object-fit: contain;
-    padding: 3px;
   }
   .admin-prod-desc {
     display: -webkit-box;
@@ -92,12 +90,11 @@
       </thead>
       <tbody>
         <% products.forEach(p => { %>
-          <% const isDrink = (p.category || '') === 'เครื่องดื่ม'; %>
           <tr style="border-bottom: 1px solid var(--border-soft);">
             <td style="padding: 10px 12px;">
               <img src="<%= p.imageUrl || 'https://images.unsplash.com/photo-1564355808539-22fda35bed7e?w=200' %>"
                    alt="<%= p.name %>"
-                   class="admin-prod-thumb <%= isDrink ? 'is-drink' : '' %>">
+                   class="admin-prod-thumb">
             </td>
             <td style="padding: 10px 12px;">
               <strong><%= p.name %></strong>

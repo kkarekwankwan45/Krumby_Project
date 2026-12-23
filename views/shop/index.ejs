@@ -245,7 +245,18 @@
     border-radius: 16px;
     overflow: hidden;
     height: 220px;
-    background: #F5ECE2;
+    background: #EAE0D5;
+  }
+  .product-img-wrap img.product-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+  .product-img-wrap img.product-card-img.is-drink {
+    object-fit: contain;
+    padding: 6px;
+    background: #EAE0D5;
   }
   .product-cat-badge {
     position: absolute;
@@ -333,9 +344,9 @@
     border: none;
     border-radius: 26px;
     background: #FFFFFF;
-    padding: 24px 24px 26px;
+    padding: 22px 24px 24px;
     position: relative;
-    max-height: 90dvh;
+    max-height: 92dvh;
     overflow-y: auto;
     box-shadow: 0 24px 60px rgba(37, 19, 10, 0.22);
   }
@@ -355,26 +366,57 @@
     justify-content: center;
     cursor: pointer;
     padding: 0 !important;
+    z-index: 3;
   }
   .krumby-modal-img-box {
-    width: 230px;
-    height: 235px;
-    margin: 4px auto 18px;
+    width: 220px;
+    height: 260px;
+    margin: 4px auto 16px;
     border-radius: 20px;
     overflow: hidden;
-    background: #F5ECE2;
+    background: #EAE0D5;
+    padding: 0;
     box-shadow: 0 14px 32px rgba(61, 37, 22, 0.14);
+  }
+  .krumby-modal-img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover !important;
+    object-position: center;
+    display: block;
   }
   .modal-prod-title {
     font-family: var(--font-serif);
     color: #2B180E;
-    font-size: 1.48rem !important;
+    font-size: 1.42rem !important;
     line-height: 1.25;
   }
   .modal-prod-price {
     color: #2B180E;
-    font-size: 1.24rem;
+    font-size: 1.22rem;
     white-space: nowrap;
+  }
+  .modal-prod-desc {
+    color: #6B5647;
+    font-size: 0.85rem;
+    line-height: 1.65;
+    white-space: pre-line;
+    max-height: 110px;
+    overflow-y: auto;
+    background: #FAF6F1;
+    border: 1px solid #EFE4D8;
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin: 8px 0 0;
+    text-align: left;
+    word-break: break-word;
+  }
+  .modal-prod-desc::-webkit-scrollbar {
+    width: 4px;
+  }
+  .modal-prod-desc::-webkit-scrollbar-thumb {
+    background: #D8C5B4;
+    border-radius: 999px;
   }
   .qty-stepper {
     display: inline-flex;
@@ -399,7 +441,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-    margin-top: 18px;
+    margin-top: 16px;
   }
   .btn-modal-outline {
     background: #FFFFFF !important;
@@ -507,7 +549,6 @@
       letter-spacing: 1.4px;
     }
 
-    /* About บนมือถือให้กระชับพอดีครึ่งล่างของจอ */
     .about-heading {
       font-size: 1.24rem !important;
       margin-bottom: 10px !important;
@@ -518,7 +559,6 @@
       margin-bottom: 16px !important;
     }
 
-    /* เมนูขนมบนมือถือแสดง 2 คอลัมน์พอดีจอ ฟอนต์เล็กลงอ่านง่าย */
     .menu-section-wrap {
       padding: 66px 12px 36px;
     }
@@ -555,7 +595,6 @@
       font-size: 0.66rem;
     }
 
-    /* FAQ */
     .faq-heading {
       font-size: 1.22rem !important;
     }
@@ -569,7 +608,6 @@
       font-size: 0.78rem;
     }
 
-    /* ป๊อปอัปรายละเอียดสินค้าพอดีจอมือถือ */
     .krumby-modal-content {
       padding: 18px 16px 20px;
       border-radius: 22px;
@@ -582,10 +620,11 @@
       font-size: 0.85rem;
     }
     .krumby-modal-img-box {
-      width: 146px;
-      height: 146px;
+      width: 175px;
+      height: 210px;
       margin: 2px auto 12px;
-      border-radius: 14px;
+      border-radius: 16px;
+      padding: 0;
     }
     .modal-prod-title {
       font-size: 1.08rem !important;
@@ -593,9 +632,11 @@
     .modal-prod-price {
       font-size: 0.98rem;
     }
-    #modalProductDesc {
-      font-size: 0.78rem !important;
-      line-height: 1.55 !important;
+    .modal-prod-desc {
+      font-size: 0.78rem;
+      line-height: 1.55;
+      max-height: 90px;
+      padding: 8px 11px;
     }
     .qty-stepper {
       gap: 11px;
@@ -725,7 +766,10 @@
         <% } else { %>
           <div class="row g-2 g-sm-3 g-md-4 slide-anim delay-1">
             <% products.forEach(product => { %>
-              <% const pid = String(product._id || product.id || ''); %>
+              <%
+                const pid = String(product._id || product.id || '');
+                const isDrink = (product.category || '') === 'เครื่องดื่ม';
+              %>
               <div class="col-6 col-md-4">
                 <div class="card h-100 p-2 p-sm-3 d-flex flex-column product-card-clickable"
                      data-id="<%= pid %>"
@@ -738,7 +782,9 @@
 
                   <div class="product-img-wrap mb-2 mb-sm-3">
                     <% if (product.imageUrl) { %>
-                      <img src="<%= product.imageUrl %>" alt="<%= product.name %>" class="w-100 h-100" style="object-fit: cover;">
+                      <img src="<%= product.imageUrl %>"
+                           alt="<%= product.name %>"
+                           class="product-card-img <%= isDrink ? 'is-drink' : '' %>">
                     <% } else { %>
                       <div class="w-100 h-100 d-flex align-items-center justify-content-center fs-2">🍫</div>
                     <% } %>
@@ -806,7 +852,7 @@
       <button type="button" class="krumby-modal-close" data-bs-dismiss="modal" aria-label="ปิด">✕</button>
 
       <div class="krumby-modal-img-box">
-        <img id="modalProductImg" src="" alt="" class="w-100 h-100" style="object-fit: cover; display: none;">
+        <img id="modalProductImg" src="" alt="" style="display: none;">
         <div id="modalProductEmoji" class="w-100 h-100 d-flex align-items-center justify-content-center fs-1" style="display: none;">🍫</div>
       </div>
 
@@ -814,12 +860,12 @@
         <span id="modalProductCat" class="badge rounded-pill px-3 py-1" style="background: #F6EAEB; color: var(--choco-deep); font-size: 0.72rem; font-weight: 600;"></span>
       </div>
 
-      <div class="d-flex justify-content-between align-items-start gap-2 mb-1 mb-sm-2">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
         <h3 id="modalProductName" class="m-0 fw-bold modal-prod-title"></h3>
         <span id="modalProductPrice" class="fw-bold flex-shrink-0 modal-prod-price"></span>
       </div>
 
-      <p id="modalProductDesc" class="mb-0" style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.6;"></p>
+      <div id="modalProductDesc" class="modal-prod-desc"></div>
 
       <hr class="my-2 my-sm-3" style="border-color: #E8DDD2; opacity: 1;">
 
@@ -1123,6 +1169,7 @@
         modalName.textContent = card.dataset.name;
         modalPrice.textContent = Number(card.dataset.price || 0).toLocaleString('th-TH') + ' THB';
         modalDesc.textContent = card.dataset.description;
+        modalDesc.scrollTop = 0;
         modalStock.textContent = stock > 0 ? `มีสินค้าพร้อมส่ง ${stock} ชิ้น` : 'สินค้าหมดชั่วคราว';
 
         const disabled = stock <= 0;
