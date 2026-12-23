@@ -2,14 +2,14 @@ const router = require("express").Router();
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const multer = require("multer");
+const sharp = require("sharp");
 const User = require("../models/User");
 const Product = require("../models/Product");
 const Order = require("../models/Order");
 
-// เก็บไฟล์ในหน่วยความจำชั่วคราวแล้วแปลงเป็น Base64 บันทึกลง MongoDB ถาวร (ไม่หายเมื่อ Render รีสตาร์ต)
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 }, // สูงสุด 5MB ต่อรูป
+  limits: { fileSize: 8 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if (file.mimetype && file.mimetype.startsWith("image/")) {
       cb(null, true);
@@ -19,7 +19,6 @@ const upload = multer({
   },
 });
 
-// ตัวช่วยดัก Error ของ multer ไม่ให้เด้งหน้า 500
 function handleUpload(req, res, next) {
   upload.single("imageFile")(req, res, (err) => {
     if (err) {
@@ -44,6 +43,11 @@ const FILTER_STATUSES = [
 const MANUAL_STATUSES = ["pending", "preparing", "shipped"];
 
 async function requireAdmin(req, res, next) {
+  // ปิดแคชหน้า Admin ทุกหน้า ป้องกันชื่อสินค้าและรูปเก่าค้างหลังกดบันทึก
+  res.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
+  res.set("Pragma", "no-cache");
+  res.set("Expires", "0");
+
   if (!req.session || !req.session.isAdmin) {
     return res.redirect("/admin/login");
   }
@@ -57,7 +61,7 @@ async function requireAdmin(req, res, next) {
   next();
 }
 
-function formProduct(body, file) {
+async function formProduct(body, file) {
   const price = Number(body.price);
   const stock = Number(body.stock);
   if (
@@ -70,10 +74,17 @@ function formProduct(body, file) {
     return null;
   }
 
-  // ถ้ามีการอัปโหลดไฟล์ใหม่ แปลงเป็น Base64 เก็บลงฐานข้อมูลทันที ไม่อย่างนั้นใช้ค่าจากช่อง URL เดิม
-  const uploadedDataUrl = file
-    ? `data:${file.mimetype};base64,${file.buffer.toString("base64")}`
-    : "";
+  // ถัามีไฟล์ใหม่อัปโหลด ให้ย่อและแปลงเป็น WebP ทันที
+  let uploadedDataUrl = "";
+  if (file && file.buffer) {
+    const compressedBuffer = await sharp(file.buffer)
+      .rotate()
+      .resize(800, 800, { fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 78 })
+      .toBuffer();
+    uploadedDataUrl = `data:image/webp;base64,${compressedBuffer.toString("base64")}`;
+  }
+
   const imageUrl = uploadedDataUrl || (body.imageUrl || "").trim();
 
   return {
@@ -136,8 +147,10 @@ router.get(
   requireAdmin,
   async (req, res, next) => {
     try {
-      const products = await Product.find().sort({ createdAt: -1 });
-      const orders = await Order.find().sort({ createdAt: -1 });
+      const [products, orders] = await Promise.all([
+        Product.find().sort({ createdAt: -1 }).lean(),
+        Order.find({}, "status total").sort({ createdAt: -1 }).lean(),
+      ]);
       const totalSales = orders
         .filter((o) => o.status !== "cancelled")
         .reduce((sum, o) => sum + o.total, 0);
@@ -155,7 +168,7 @@ router.get("/products/new", requireAdmin, (req, res) => {
 
 router.post("/products", requireAdmin, handleUpload, async (req, res) => {
   try {
-    const data = formProduct(req.body, req.file);
+    const data = await formProduct(req.body, req.file);
     if (!data) {
       return res.status(400).render("admin/form", {
         product: req.body,
@@ -176,7 +189,7 @@ router.post("/products", requireAdmin, handleUpload, async (req, res) => {
 router.get("/products/:id/edit", requireAdmin, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.sendStatus(404);
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findById(req.params.id).lean();
     if (!product) return res.sendStatus(404);
     res.render("admin/form", { product, error: null });
   } catch (err) {
@@ -191,15 +204,25 @@ router.post(
   async (req, res) => {
     try {
       if (!mongoose.isValidObjectId(req.params.id)) return res.sendStatus(404);
-      const data = formProduct(req.body, req.file);
+      const existing = await Product.findById(req.params.id);
+      if (!existing) return res.sendStatus(404);
+
+      const data = await formProduct(req.body, req.file);
       if (!data) {
         return res.status(400).render("admin/form", {
           product: { ...req.body, _id: req.params.id },
           error: "ข้อมูลสินค้าไม่ถูกต้อง กรุณาตรวจสอบราคาและจำนวนสต็อก",
         });
       }
+
+      // ถ้าไม่ได้อัปโหลดไฟล์ใหม่และไม่ได้กรอก URL ใหม่ ให้คงรูปเดิมใน MongoDB ไว้เสมอ
+      if (!data.imageUrl) {
+        data.imageUrl = existing.imageUrl;
+      }
+
       await Product.findByIdAndUpdate(req.params.id, data, {
         runValidators: true,
+        new: true,
       });
       res.redirect("/admin");
     } catch (err) {
