@@ -132,7 +132,11 @@ PORT=3000
 BASE_URL=http://localhost:3000
 สำหรับ MongoDB Atlas ให้ใส่ Connection String ที่ได้รับจาก MongoDB Atlas ใน MONGODB_URIไม่ควรส่งไฟล์ .env และข้อมูลรหัสผ่านขึ้น GitHub3. สร้างบัญชีผู้ดูแลระบบและข้อมูลเริ่มต้นBashnpm run seed
 คำสั่งนี้จะสร้างหรืออัปเดตบัญชี Admin จากค่า ADMIN_EMAIL และ ADMIN_PASSWORD พร้อมข้อมูลสินค้าเริ่มต้น4. เปิดใช้งานเซิร์ฟเวอร์Bashnpm start
-เปิดใช้งานได้ที่:หน้าร้าน: http://localhost:3000หน้าเข้าสู่ระบบผู้ดูแล: http://localhost:3000/admin/loginจัดการสินค้าและคำสั่งซื้อ: http://localhost:3000/adminเว็บไซต์ออนไลน์ (Render): https://krumby-project.onrender.comREST API จัดการสินค้าMethodEndpointรายละเอียดGET/api/productsอ่านเมนูทั้งหมด (รองรับกรองหมวดหมู่/ค้นหา)GET/api/products/:idอ่านเมนูตาม MongoDB IDPOST/api/productsเพิ่มเมนูใหม่PUT/api/products/:idแก้ไขเมนูDELETE/api/products/:idลบเมนูเมนูในคำขอ POST และ PUT ใช้รูปแบบ JSON ดังนี้{
+เปิดใช้งานได้ที่:หน้าร้าน: http://localhost:3000หน้าเข้าสู่ระบบผู้ดูแล: http://localhost:3000/admin/loginจัดการสินค้าและคำสั่งซื้อ: http://localhost:3000/adminเว็บไซต์ออนไลน์ (Render): https://krumby-project.onrender.comREST API จัดการสินค้าMethodEndpointรายละเอียดGET/api/productsอ่านเมนูทั้งหมด (รองรับกรองหมวดหมู่/ค้นหา)
+GET/api/products/:idอ่านเมนูตาม MongoDB ID
+POST/api/productsเพิ่มเมนูใหม่
+PUT/api/products/:idแก้ไขเมนู
+DELETE/api/products/:idลบเมนูเมนูในคำขอ POST และ PUT ใช้รูปแบบ JSON ดังนี้{
   "name": "Matcha Milk (280 ml)",
   "category": "เครื่องดื่ม",
   "price": 165,
