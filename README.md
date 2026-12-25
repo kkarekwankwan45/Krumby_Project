@@ -100,8 +100,78 @@
 | `role` | String | สิทธิ์ผู้ใช้งาน (`admin` หรือ `customer`) |
 | `points` | Number | แต้มสะสมของสมาชิก |
 
-## โครงสร้างโฟลเดอร์
+## ความต้องการของระบบ
+**Node.js** เวอร์ชัน 18 หรือใหม่กว่า (แนะนำเวอร์ชัน 20+)
+**npm**
+**MongoDB** ที่เปิดใช้งานในเครื่อง หรือ MongoDB Atlas
 
+## การติดตั้งและใช้งาน
+
+## โครงสร้างโฟลเดอร์
+**1. ติดตั้ง Dependencies**
+   npm install
+**2. กำหนดค่าตัวแปรสภาพแวดล้อม**
+Code snippet
+MONGODB_URI=mongodb://127.0.0.1:27017/krumby
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=change-this-password
+SESSION_SECRET=replace-with-a-long-random-secret
+PORT=3000
+BASE_URL=http://localhost:3000
+สำหรับ MongoDB Atlas ให้ใส่ Connection String ที่ได้รับจาก MongoDB Atlas ใน MONGODB_URI
+ไม่ควรส่งไฟล์ .env และข้อมูลรหัสผ่านขึ้น GitHub
+**3. สร้างบัญชีผู้ดูแลระบบ**
+npm run seed
+คำสั่งนี้จะสร้างหรืออัปเดตบัญชี Admin จากค่า ADMIN_EMAIL และ ADMIN_PASSWORD
+**4. เปิดใช้งานเซิร์ฟเวอร์**
+npm start
+เปิดใช้งานได้ที่:
+
+หน้าร้าน: http://localhost:3000
+
+หน้าเข้าสู่ระบบผู้ดูแล: http://localhost:3000/admin/login
+
+จัดการสินค้า: http://localhost:3000/admin
+
+## REST API จัดการสินค้า
+API สำหรับแก้ไขข้อมูลต้องเข้าสู่ระบบผู้ดูแลระบบผ่าน session เดียวกับหน้าเว็บ (เส้นทาง GET เปิดให้เรียกดูข้อมูลเมนูได้ทั่วไป)
+
+Method,Endpoint,รายละเอียด
+GET,/api/products,อ่านเมนูทั้งหมด รองรับ ?q=คำค้น และกรองหมวดหมู่
+GET,/api/products/:id,อ่านเมนูตาม MongoDB ID
+POST,/api/products,เพิ่มเมนู
+PUT,/api/products/:id,แก้ไขเมนู
+DELETE,/api/products/:id,ลบเมนู
+
+เมนูในคำขอ POST และ PUT ใช้รูปแบบ JSON ดังนี้
+
+{
+  "name": "Brownie Brittle (Cacao Nibs)",
+  "category": "บราวนี่",
+  "price": 185,
+  "stock": 20,
+  "description": "บราวนี่กรอบสูตรเข้มข้น ท็อปปิ้งด้วยคาเคานิบส์ กรุบกรอบหวานน้อย",
+  "imageUrl": "[https://images.unsplash.com/photo-1564355808539-22fda35bed7e?w=500](https://images.unsplash.com/photo-1564355808539-22fda35bed7e?w=500)"
+}
+
+name, price, และ stock เป็นข้อมูลที่จำเป็น
+
+category หากไม่ได้ระบุจะใช้ค่า ทั่วไป
+
+description หากไม่ได้ระบุจะใช้ข้อความว่าง
+
+imageUrl หากไม่ได้ระบุจะใช้รูปตัวอย่างเริ่มต้น หรือรองรับรหัส Base64 Data URL
+
+POST สำเร็จจะตอบสถานะ 201
+
+ข้อมูลไม่ถูกต้องจะตอบสถานะ 400
+
+ไม่พบเมนูหรือ MongoDB ID ไม่ถูกต้องจะตอบสถานะ 404
+
+ไม่ได้เข้าสู่ระบบ Admin จะตอบสถานะ 401
+
+
+เว็บไซต์ออนไลน์ (Render): https://krumby-project.onrender.com
 ```text
 Krumby_Project/
 ├── app.js                  # จุดเริ่มต้นและตั้งค่า Express Server
@@ -123,25 +193,3 @@ Krumby_Project/
     ├── shop/               # หน้าแสดงผลฝั่งลูกค้า (หน้าแรก, ตะกร้า, โปรไฟล์)
     ├── admin/              # หน้าแสดงผลฝั่งผู้ดูแลระบบ (แดชบอร์ด, ฟอร์ม, ออเดอร์)
     └── partials/           # ส่วนประกอบร่วม (Header, Footer, Navbar)
-    ความต้องการของระบบNode.js เวอร์ชัน 20.0.0 หรือใหม่กว่าnpmMongoDB ที่เปิดใช้งานในเครื่อง หรือ MongoDB Atlasการติดตั้งและใช้งาน1. ติดตั้ง DependenciesBashnpm install
-2. กำหนดค่าตัวแปรสภาพแวดล้อมสร้างไฟล์ .env ที่โฟลเดอร์หลักของโปรเจกต์ แล้วกำหนดค่าต่อไปนี้Code snippetMONGODB_URI=mongodb://127.0.0.1:27017/krumby
-ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=change-this-password
-SESSION_SECRET=replace-with-a-long-random-secret
-PORT=3000
-BASE_URL=http://localhost:3000
-สำหรับ MongoDB Atlas ให้ใส่ Connection String ที่ได้รับจาก MongoDB Atlas ใน MONGODB_URIไม่ควรส่งไฟล์ .env และข้อมูลรหัสผ่านขึ้น GitHub3. สร้างบัญชีผู้ดูแลระบบและข้อมูลเริ่มต้นBashnpm run seed
-คำสั่งนี้จะสร้างหรืออัปเดตบัญชี Admin จากค่า ADMIN_EMAIL และ ADMIN_PASSWORD พร้อมข้อมูลสินค้าเริ่มต้น4. เปิดใช้งานเซิร์ฟเวอร์Bashnpm start
-เปิดใช้งานได้ที่:หน้าร้าน: http://localhost:3000หน้าเข้าสู่ระบบผู้ดูแล: http://localhost:3000/admin/loginจัดการสินค้าและคำสั่งซื้อ: http://localhost:3000/adminเว็บไซต์ออนไลน์ (Render): https://krumby-project.onrender.comREST API จัดการสินค้าMethodEndpointรายละเอียดGET/api/productsอ่านเมนูทั้งหมด (รองรับกรองหมวดหมู่/ค้นหา)
-GET/api/products/:idอ่านเมนูตาม MongoDB ID
-POST/api/productsเพิ่มเมนูใหม่
-PUT/api/products/:idแก้ไขเมนู
-DELETE/api/products/:idลบเมนูเมนูในคำขอ POST และ PUT ใช้รูปแบบ JSON ดังนี้{
-  "name": "Matcha Milk (280 ml)",
-  "category": "เครื่องดื่ม",
-  "price": 165,
-  "stock": 20,
-  "description": "ผงมัทฉะแท้คัดเกรดตีจนเนียนละเอียด ผสานนมสดเย็นฉ่ำ หอมเข้มข้น กลมกล่อม หวานน้อย",
-  "imageUrl": "/images/matcha-milk.jpeg"
-}
-name, price และ stock เป็นข้อมูลที่จำเป็นcategory หากไม่ได้ระบุจะใช้ค่า ทั่วไปdescription หากไม่ได้ระบุจะใช้ข้อความว่างimageUrl สามารถระบุเป็น URL รูปภาพ หรือรหัส Base64 Data URL ได้POST สำเร็จจะตอบสถานะ 201ข้อมูลไม่ถูกต้องจะตอบสถานะ 400ไม่พบเมนูหรือ MongoDB ID ไม่ถูกต้องจะตอบสถานะ 404ไม่ได้เข้าสู่ระบบ Admin (สำหรับเส้นทางที่จำกัดสิทธิ์) จะตอบสถานะ 401
