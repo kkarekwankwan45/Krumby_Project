@@ -138,11 +138,11 @@ API สำหรับแก้ไขข้อมูลต้องเข้า�
 
 | Method | Endpoint | รายละเอียด |
 | :--- | :--- | :--- |
-| GET/ | api/ | products | อ่านเมนูทั้งหมด รองรับ ?q=คำค้น และกรองหมวดหมู่ |
-| GET/ | api/ | products/:id | อ่านเมนูตาม MongoDB ID |
-| POST/ | api/ | products | เพิ่มเมนู |
-| PUT/ | api/ | products/:id | แก้ไขเมนู |
-| DELETE/ | api/ | products/:id,|ลบเมนู |
+| GET | /api/products | อ่านเมนูทั้งหมด รองรับ ?q=คำค้น และกรองหมวดหมู่ |
+| GET | /api/products/:id | อ่านเมนูตาม MongoDB ID |
+| POST | /api/products | เพิ่มเมนู |
+| PUT | /api/products/:id | แก้ไขเมนู |
+| DELETE | /api/products/:id |ลบเมนู |
 
 เมนูในคำขอ POST และ PUT ใช้รูปแบบ JSON ดังนี้
 
