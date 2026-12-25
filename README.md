@@ -133,10 +133,10 @@ npm start
 
 จัดการสินค้า: http://localhost:3000/admin
 
-## REST API จัดการสินค้า
+### `REST API จัดการสินค้า` 
 API สำหรับแก้ไขข้อมูลต้องเข้าสู่ระบบผู้ดูแลระบบผ่าน session เดียวกับหน้าเว็บ (เส้นทาง GET เปิดให้เรียกดูข้อมูลเมนูได้ทั่วไป)
 
-|Method,|Endpoint,|รายละเอียด|
+| Method | Endpoint | รายละเอียด |
 |GET,|/api/|products,|อ่านเมนูทั้งหมด รองรับ ?q=คำค้น และกรองหมวดหมู่|
 |GET,|/api/|products/:id,|อ่านเมนูตาม MongoDB ID|
 |POST,|/api/|products,|เพิ่มเมนู|
